@@ -480,6 +480,10 @@
               <span class="field-label">شماره گزارش</span>
               <input type="text" class="field-input" data-meta="reportNo" placeholder="مثال: ۱۴۰۵-۲۷۹" />
             </label>
+            <label class="field grid-full">
+              <span class="field-label">مهندس ناظر</span>
+              <input type="text" class="field-input" data-meta="supervisor" placeholder="نام و نام خانوادگی مهندس ناظر" />
+            </label>
             <label class="field">
               <span class="field-label">روز هفته</span>
               <select class="field-select" data-meta="weekday">
@@ -678,7 +682,8 @@
 
   <script>
   (() => {
-    const DB_NAME = "mehraban_demo_v1_db";
+    const DB_NAME = "mehraban_demo_v2_db";
+    const LEGACY_DBS = ["hamed_report_daily_db", "mehraban_daily_report_db", "mehraban_demo_v1_db"];
     const DB_VERSION = 1;
     const STORE_CURRENT = "current";
     const STORE_ARCHIVE = "archive";
@@ -705,6 +710,7 @@
     const createDefaultState = () => ({
       meta: {
         reportNo: "",
+        supervisor: "",
         weekday: getTodayWeekday(),
         date: getTodayJalali(),
         startTime: "8:00",
@@ -728,10 +734,11 @@
       updatedAt: Date.now(),
     });
 
-    // Realistic sample report seeded once for first-time demo users
+    // Realistic test report seeded once for all users
     const createSampleReport = () => ({
       meta: {
-        reportNo: "۱۴۰۵-۲۷۹ (نمونه)",
+        reportNo: "تست",
+        supervisor: "مهندس حمید زارعی",
         weekday: getTodayWeekday(),
         date: getTodayJalali(),
         startTime: "8:00",
@@ -771,7 +778,7 @@
       safetyOk: "yes",
       safetyNotes: "کلاه و کفش ایمنی توسط پرسنل فعال استفاده شده است.",
       defectNotes: "در دو دهانه درب بلوک B نیاز به اصلاح تراز چهارچوب قبل از ادامه کاشی‌کاری وجود دارد.",
-      extraNotes: "این یک گزارش نمونه (تست) است و می‌توانید آن را ویرایش یا حذف کنید.",
+      extraNotes: "این یک گزارش تست است و می‌توانید آن را ویرایش یا حذف کنید.",
       instructions: "هماهنگی برای تحویل چسب کاشی و سیمان تا قبل از شروع شیفت فردا انجام شود.",
       materials: [
         { id: uid(), desc: "چسب کاشی پرسلان", qty: "۲۵ کیسه", note: "برای ادامه کار بخش ایزوله" },
@@ -882,8 +889,13 @@
         if (!tpl) return base;
         return {
           ...base,
-          meta: { ...base.meta, startTime: tpl.startTime || "8:00", endTime: tpl.endTime || "16:00" },
-          staff: (tpl.staffNames?.length ? tpl.staffNames : DEFAULT_STAFF).map((name) => ({ id: uid(), name, status: "" })),
+          meta: {
+            ...base.meta,
+            supervisor: tpl.supervisor || "",
+            startTime: tpl.startTime || "8:00",
+            endTime: tpl.endTime || "16:00",
+          },
+          staff: (tpl.staffNames?.length ? tpl.staffNames : DEFAULT_STAFF).map((name) => ({ id: uid(), name, status: "", note: "" })),
           contractors: (tpl.contractorNames?.length ? tpl.contractorNames : DEFAULT_CONTRACTORS).map((name) => ({ id: uid(), name, count: 0, note: "" })),
         };
       } catch { return base; }
@@ -1313,6 +1325,7 @@
             <div class="fm-header-right">
               <div><strong>پروژه:</strong> بیمارستان مهربان</div>
               <div><strong>مرجع تنظیم:</strong> دستگاه نظارت</div>
+              ${m.supervisor ? `<div><strong>مهندس ناظر:</strong> ${esc(m.supervisor)}</div>` : ""}
             </div>
             <div class="fm-header-center">
               <div class="fm-bismillah">به نام خدا</div>
@@ -1365,7 +1378,7 @@
               <div class="ex-sign-line">نام و نام خانوادگی / مهر و امضا</div>
             </div>
             <div class="ex-sign-box">
-              <div class="ex-sign-role">دستگاه نظارت</div>
+              <div class="ex-sign-role">دستگاه نظارت${m.supervisor ? ` — ${esc(m.supervisor)}` : ""}</div>
               <div class="ex-sign-line">نام و نام خانوادگی / مهر و امضا</div>
             </div>
           </div>
@@ -1395,6 +1408,7 @@
     document.getElementById("saveDefaultBtn").onclick = async () => {
       try {
         await putKV("default_template", {
+          supervisor: state.meta.supervisor || "",
           startTime: state.meta.startTime || "8:00",
           endTime: state.meta.endTime || "16:00",
           staffNames: state.staff.map((s) => s.name).filter((n) => n?.trim()),
@@ -1526,6 +1540,12 @@
     state = createSampleReport();
     renderAll();
     (async () => {
+      // Remove legacy databases from older builds so every returning user gets a clean start with the sample report
+      if (typeof indexedDB !== "undefined" && indexedDB.deleteDatabase) {
+        LEGACY_DBS.forEach((name) => {
+          try { indexedDB.deleteDatabase(name); } catch {}
+        });
+      }
       if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
       try {
         const saved = await Promise.race([getKV("current"), new Promise((r) => setTimeout(() => r("__T__"), 1200))]);
