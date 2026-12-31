@@ -156,8 +156,28 @@ button, input, textarea {
 
 .meta-grid {
   display: grid;
-  grid-template-columns: 1fr 1.25fr;
+  grid-template-columns: 1fr 1.1fr;
   gap: 8px;
+}
+
+.field-full {
+  grid-column: 1 / -1;
+}
+
+.field-select {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  width: 100%;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.field-select:focus {
+  outline: none;
 }
 
 .field {
@@ -381,8 +401,10 @@ button, input, textarea {
   padding: 7px 10px;
   font-size: 13px;
   line-height: 1.5;
-  resize: vertical;
+  resize: none;
+  overflow: hidden;
   min-height: 52px;
+  field-sizing: content;
 }
 
 .note-input:focus {
@@ -436,8 +458,11 @@ button, input, textarea {
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 14px;
-  resize: vertical;
+  line-height: 1.6;
+  resize: none;
+  overflow: hidden;
   min-height: 76px;
+  field-sizing: content;
 }
 
 .notes-input:focus {
@@ -860,6 +885,8 @@ body.preview-mode .print-report {
   border-bottom: 2px solid #111;
   padding-bottom: 12px;
   margin-bottom: 16px;
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .rp-title {
@@ -872,12 +899,20 @@ body.preview-mode .print-report {
 .rp-meta {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   font-size: 13px;
 }
 
 .rp-section {
   margin-bottom: 18px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rp-section-flow {
+  break-inside: auto;
+  page-break-inside: auto;
 }
 
 .rp-section h3 {
@@ -886,6 +921,8 @@ body.preview-mode .print-report {
   font-weight: 700;
   border-right: 3px solid #111;
   padding-right: 8px;
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .rp-table {
@@ -894,10 +931,20 @@ body.preview-mode .print-report {
   font-size: 13px;
 }
 
+.rp-table thead {
+  display: table-header-group;
+}
+
+.rp-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
 .rp-table th, .rp-table td {
   border: 1px solid #d1d5db;
   padding: 7px 10px;
   text-align: right;
+  vertical-align: top;
 }
 
 .rp-table th {
@@ -917,6 +964,8 @@ body.preview-mode .print-report {
   font-size: 13px;
   min-height: 48px;
   white-space: pre-wrap;
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .rp-photos {
@@ -930,6 +979,7 @@ body.preview-mode .print-report {
   border-radius: 6px;
   overflow: hidden;
   break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .rp-photo-item img {
@@ -951,6 +1001,7 @@ body.preview-mode .print-report {
   display: flex;
   justify-content: flex-end;
   break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .rp-sign-box {
@@ -967,15 +1018,17 @@ body.preview-mode .print-report {
   color: #4b5563;
 }
 
-/* Print Stylesheet */
+/* Print Stylesheet: margin: 0 suppresses browser URL/date header & footer */
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 0;
 }
 
 @media print {
   html, body {
     background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .no-print {
@@ -985,7 +1038,7 @@ body.preview-mode .print-report {
   .print-report {
     display: block !important;
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 12mm 13mm !important;
     border: 0 !important;
     box-shadow: none !important;
     max-width: none !important;
@@ -1035,10 +1088,22 @@ body.preview-mode .print-report {
 
       <div class="meta-grid">
         <label class="field">
+          <span class="field-label">روز هفته</span>
+          <select id="reportWeekday" class="field-select" aria-label="روز هفته">
+            <option value="شنبه">شنبه</option>
+            <option value="یکشنبه">یکشنبه</option>
+            <option value="دوشنبه">دوشنبه</option>
+            <option value="سه‌شنبه">سه‌شنبه</option>
+            <option value="چهارشنبه">چهارشنبه</option>
+            <option value="پنجشنبه">پنجشنبه</option>
+            <option value="جمعه">جمعه</option>
+          </select>
+        </label>
+        <label class="field">
           <span class="field-label">تاریخ</span>
           <input type="text" id="reportDate" class="field-input" inputmode="text" placeholder="۱۴۰۵/۱۰/۱۰" />
         </label>
-        <label class="field">
+        <label class="field field-full">
           <span class="field-label">سرپرست نظارت</span>
           <input type="text" id="supervisorName" class="field-input" value="مهندس حمید زارعی" placeholder="نام سرپرست نظارت" />
         </label>
@@ -1203,10 +1268,22 @@ body.preview-mode .print-report {
     }
   };
 
+  const getTodayWeekday = () => {
+    const days = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
+    return days[new Date().getDay()] || "";
+  };
+
+  const autoGrow = (el) => {
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  };
+
   const uid = () => `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
   const createDefaultState = () => ({
     title: "چک‌لیست روزانه کنترل کارگاه بیمارستان مهرگان",
+    weekday: getTodayWeekday(),
     date: getTodayJalali(),
     supervisor: "مهندس حمید زارعی",
     staff: [
@@ -1286,6 +1363,7 @@ body.preview-mode .print-report {
     const meta = {
       archiveId,
       title: data.title || "",
+      weekday: data.weekday || "",
       date: data.date || "",
       supervisor: data.supervisor || "",
       notes: data.notes || "",
@@ -1364,6 +1442,7 @@ body.preview-mode .print-report {
 
   // DOM refs
   const reportTitleEl = document.getElementById("reportTitle");
+  const reportWeekdayEl = document.getElementById("reportWeekday");
   const reportDateEl = document.getElementById("reportDate");
   const supervisorEl = document.getElementById("supervisorName");
   const staffListEl = document.getElementById("staffList");
@@ -1571,11 +1650,13 @@ body.preview-mode .print-report {
       noteInput.placeholder = "موارد موجود / توضیحات کوتاه...";
       noteInput.addEventListener("input", () => {
         item.note = noteInput.value;
+        autoGrow(noteInput);
         scheduleSave();
       });
 
       row.append(top, noteInput);
       contractorListEl.appendChild(row);
+      autoGrow(noteInput);
     });
   };
 
@@ -1618,6 +1699,7 @@ body.preview-mode .print-report {
 
   const renderAll = () => {
     reportTitleEl.value = state.title;
+    reportWeekdayEl.value = state.weekday || getTodayWeekday();
     reportDateEl.value = state.date;
     supervisorEl.value = state.supervisor;
     generalNotesEl.value = state.notes;
@@ -1625,6 +1707,7 @@ body.preview-mode .print-report {
     renderContractors();
     renderPhotos();
     updateBadges();
+    autoGrow(generalNotesEl);
   };
 
   const compressImage = (file, maxWidth = 1200, quality = 0.78) =>
@@ -1692,7 +1775,7 @@ body.preview-mode .print-report {
       : "";
 
     const photosHtml = state.photos.length
-      ? `<div class="rp-section">
+      ? `<div class="rp-section${state.photos.length > 4 ? " rp-section-flow" : ""}">
           <h3>${state.notes.trim() ? "۴" : "۳"}- تصاویر گزارش</h3>
           <div class="rp-photos">
             ${state.photos
@@ -1708,11 +1791,13 @@ body.preview-mode .print-report {
         </div>`
       : "";
 
+    const fullDateLabel = [state.weekday, state.date].filter(Boolean).join(" ");
+
     printReportEl.innerHTML = `
       <header class="rp-header">
         <h1 class="rp-title">${escapeHtml(state.title)}</h1>
         <div class="rp-meta">
-          <span><strong>تاریخ:</strong> ${escapeHtml(state.date)}</span>
+          <span><strong>تاریخ:</strong> ${escapeHtml(fullDateLabel)}</span>
           <span><strong>سرپرست نظارت:</strong> ${escapeHtml(state.supervisor)}</span>
         </div>
       </header>
@@ -1764,6 +1849,10 @@ body.preview-mode .print-report {
     state.title = reportTitleEl.value;
     scheduleSave();
   });
+  reportWeekdayEl.addEventListener("change", () => {
+    state.weekday = reportWeekdayEl.value;
+    scheduleSave();
+  });
   reportDateEl.addEventListener("input", () => {
     state.date = reportDateEl.value;
     scheduleSave();
@@ -1774,6 +1863,7 @@ body.preview-mode .print-report {
   });
   generalNotesEl.addEventListener("input", () => {
     state.notes = generalNotesEl.value;
+    autoGrow(generalNotesEl);
     scheduleSave();
   });
 
@@ -1841,6 +1931,7 @@ body.preview-mode .print-report {
   });
 
   document.getElementById("newReportBtn").addEventListener("click", () => {
+    state.weekday = getTodayWeekday();
     state.date = getTodayJalali();
     state.staff = state.staff.map((s) => ({ ...s, status: "" }));
     state.contractors = state.contractors.map((c) => ({ ...c, count: 0, note: "" }));
@@ -1973,7 +2064,7 @@ body.preview-mode .print-report {
     const q = (archiveSearchEl.value || "").trim().toLowerCase();
     const filtered = q
       ? archiveCache.filter((item) =>
-          [item.date, item.title, item.supervisor, item.notes]
+          [item.weekday, item.date, item.title, item.supervisor, item.notes]
             .filter(Boolean)
             .some((txt) => String(txt).toLowerCase().includes(q))
         )
@@ -2001,7 +2092,7 @@ body.preview-mode .print-report {
       meta.className = "archive-meta";
       const isActive = activeArchiveId && activeArchiveId === item.archiveId;
       meta.innerHTML = `
-        <div class="archive-date">${escapeHtml(item.date || "بدون تاریخ")}${isActive ? " · فعلی" : ""}</div>
+        <div class="archive-date">${escapeHtml([item.weekday, item.date].filter(Boolean).join(" ") || "بدون تاریخ")}${isActive ? " · فعلی" : ""}</div>
         <div class="archive-sub">${escapeHtml(item.title || "")}</div>
         <div class="archive-sub">${toFaNum(item.totalWorkers || 0)} نفر پیمانکار · ${toFaNum(item.photosCount || 0)} عکس</div>
       `;
@@ -2142,6 +2233,7 @@ body.preview-mode .print-report {
   document.getElementById("archiveSaveNowBtn").addEventListener("click", saveCurrentReportToArchive);
   document.getElementById("archiveNewReportBtn").addEventListener("click", () => {
     activeArchiveId = null;
+    state.weekday = getTodayWeekday();
     state.date = getTodayJalali();
     state.staff = state.staff.map((s) => ({ ...s, status: "" }));
     state.contractors = state.contractors.map((c) => ({ ...c, count: 0, note: "" }));
