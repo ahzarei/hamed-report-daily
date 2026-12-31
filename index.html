@@ -477,7 +477,21 @@
       border: 1px solid var(--border); border-radius: 10px; padding: 10px;
       background: var(--bg); display: flex; flex-direction: column; gap: 8px;
     }
-    .archive-date { font-size: 13px; font-weight: 700; }
+    .archive-item.is-active {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .archive-date { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .active-pill {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #6ee7b7;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
     .archive-sub { font-size: 12px; color: var(--text-muted); }
     .archive-actions { display: inline-flex; gap: 5px; }
     .mini-btn {
@@ -996,10 +1010,8 @@
       <button type="button" class="icon-btn" id="closeMenuBtn" aria-label="بستن">✕</button>
     </div>
     <div class="sheet-actions">
-      <button type="button" class="sheet-btn" id="saveArchiveBtn">ذخیره گزارش فعلی در آرشیو</button>
-      <button type="button" class="sheet-btn" id="openArchiveBtn">آرشیو گزارش‌های قبلی</button>
       <button type="button" class="sheet-btn" id="newReportBtn">شروع گزارش جدید (حفظ مشخصات پایه)</button>
-      <button type="button" class="sheet-btn" id="exportBackupBtn">دانلود فایل پشتیبان (JSON)</button>
+      <button type="button" class="sheet-btn" id="exportBackupBtn">دانلود پشتیبان کامل (گزارش فعلی + کل آرشیو)</button>
       <label class="sheet-btn" for="importBackupInput">
         بازیابی از فایل پشتیبان
         <input type="file" id="importBackupInput" accept="application/json" class="sr-only" />
@@ -1983,21 +1995,67 @@
 
     document.getElementById("newReportBtn").onclick = () => { startFreshDay(); menuDialog.close(); };
 
-    document.getElementById("exportBackupBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = `site-report-${Date.now()}.json`; a.click();
-      URL.revokeObjectURL(url); menuDialog.close(); showToast("فایل پشتیبان دانلود شد");
+    document.getElementById("exportBackupBtn").onclick = async () => {
+      try {
+        let fullArchive = [];
+        try {
+          const list = await listArchiveDB();
+          for (const it of list) {
+            const full = await loadArchiveFullDB(it.archiveId);
+            if (full) fullArchive.push(full);
+          }
+        } catch {}
+        const bundle = {
+          backupType: "full-system",
+          version: 1,
+          exportedAt: Date.now(),
+          current: state,
+          archive: fullArchive,
+        };
+        const blob = new Blob([JSON.stringify(bundle)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `site-report-full-backup-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        menuDialog.close();
+        showToast(`پشتیبان کامل (${toFa(fullArchive.length)} گزارش آرشیوی) دانلود شد`);
+      } catch {
+        showToast("خطا در ساخت فایل پشتیبان");
+      }
     };
 
     document.getElementById("importBackupInput").addEventListener("change", async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
       try {
         const parsed = JSON.parse(await f.text());
-        if (!parsed || !parsed.meta) throw new Error("bad");
-        state = { ...createDefaultState(), ...parsed, meta: { ...createDefaultState().meta, ...parsed.meta } };
-        renderAll(); await saveCurrent(state); menuDialog.close(); showToast("پشتیبان بازیابی شد");
-      } catch { showToast("فایل پشتیبان معتبر نیست"); }
+        if (parsed && parsed.backupType === "full-system") {
+          if (parsed.current && parsed.current.meta) {
+            state = { ...createDefaultState(), ...parsed.current, meta: { ...createDefaultState().meta, ...parsed.current.meta } };
+            renderAll();
+            try { await saveCurrent(state); } catch {}
+          }
+          if (Array.isArray(parsed.archive)) {
+            for (const rec of parsed.archive) {
+              await saveToArchiveDB(rec, rec.archiveId || null);
+            }
+          }
+          await updateArchiveBadge();
+          menuDialog.close();
+          showToast("پشتیبان کامل با موفقیت بازیابی شد");
+        } else if (parsed && parsed.meta) {
+          state = { ...createDefaultState(), ...parsed, meta: { ...createDefaultState().meta, ...parsed.meta } };
+          renderAll();
+          await saveCurrent(state);
+          menuDialog.close();
+          showToast("گزارش از پشتیبان بازیابی شد");
+        } else {
+          throw new Error("bad");
+        }
+      } catch {
+        showToast("فایل پشتیبان معتبر نیست");
+      }
       e.target.value = "";
     });
 
@@ -2050,11 +2108,12 @@
         return;
       }
       filtered.slice(0, archiveLimit).forEach((it) => {
-        const card = document.createElement("div"); card.className = "archive-item";
+        const card = document.createElement("div");
         const isAct = activeArchiveId && activeArchiveId === it.archiveId;
+        card.className = `archive-item${isAct ? " is-active" : ""}`;
         const dt = [it.meta?.weekday, it.meta?.date].filter(Boolean).join(" ") || "بدون تاریخ";
         card.innerHTML = `<div>
-          <div class="archive-date">${esc(dt)}${it.meta?.reportNo ? ` · شماره ${esc(it.meta.reportNo)}` : ""}${isAct ? " · فعلی" : ""}</div>
+          <div class="archive-date"><span>${esc(dt)}${it.meta?.reportNo ? ` · شماره ${esc(it.meta.reportNo)}` : ""}</span>${isAct ? `<span class="active-pill">فعلی</span>` : ""}</div>
           <div class="archive-sub">${esc(it.meta?.project || "")} · ${toFa(it.activitiesCount||0)} فعالیت · ${toFa(it.totalWorkers||0)} نفر · ${toFa(it.photosCount||0)} عکس</div>
         </div>`;
         const acts = document.createElement("div"); acts.className = "archive-actions";
@@ -2116,8 +2175,6 @@
 
     archiveSearchEl.oninput = () => { archiveLimit = 30; drawArchive(); };
     document.getElementById("headerArchiveBtn").onclick = openArchive;
-    document.getElementById("openArchiveBtn").onclick = () => { menuDialog.close(); openArchive(); };
-    document.getElementById("saveArchiveBtn").onclick = async () => { await saveNowArchive(); menuDialog.close(); };
     document.getElementById("archiveSaveNowBtn").onclick = saveNowArchive;
     document.getElementById("archiveNewReportBtn").onclick = () => { startFreshDay(); archiveDialog.close(); };
     document.getElementById("closeArchiveBtn").onclick = () => archiveDialog.close();
