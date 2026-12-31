@@ -1029,7 +1029,7 @@
     </div>
     <div class="archive-toolbar">
       <div class="archive-quick-row">
-        <button type="button" class="mini-btn" id="archiveSaveNowBtn">ذخیره گزارش فعلی</button>
+        <button type="button" class="mini-btn" id="archiveSaveAsNewBtn">ذخیره به عنوان جدید</button>
         <button type="button" class="mini-btn" id="archiveNewReportBtn">＋ گزارش جدید</button>
       </div>
       <input type="search" id="archiveSearchInput" class="archive-search" placeholder="جستجو در شماره، روز، تاریخ، پروژه یا فعالیت‌ها..." />
@@ -1131,8 +1131,8 @@
       materials: [],
       progress: { A: emptyBlock(), B: emptyBlock(), basement: emptyBlock() },
       machinery: DEFAULT_MACHINES.map((name) => ({ id: uid(), name, count: 0, hours: "0:00", note: "", defect: "", noWork: "" })),
-      staff: DEFAULT_STAFF.map((name) => ({ id: uid(), name, count: 0, hours: "0:00" })),
-      workforce: DEFAULT_WORKFORCE.map((name) => ({ id: uid(), name, count: 0, hours: "0:00" })),
+      staff: DEFAULT_STAFF.map((name) => ({ id: uid(), name, count: 0, hours: "0:00", note: "" })),
+      workforce: DEFAULT_WORKFORCE.map((name) => ({ id: uid(), name, count: 0, hours: "0:00", note: "" })),
       tests: [],
       incidents: [],
       visitors: [],
@@ -1266,6 +1266,15 @@
       el.style.height = `${el.scrollHeight}px`;
     };
 
+    const hasMeaningfulData = (d) =>
+      (d.activities || []).some((a) => (a.text || "").trim()) ||
+      (d.materials || []).length > 0 ||
+      (d.staff || []).some((s) => (Number(s.count) || 0) > 0 || (s.note || "").trim()) ||
+      (d.workforce || []).some((w) => (Number(w.count) || 0) > 0 || (w.note || "").trim()) ||
+      (d.machinery || []).some((m) => (Number(m.count) || 0) > 0 || (m.note || "").trim()) ||
+      (d.photos || []).length > 0 ||
+      Boolean((d.safetyNotes || "").trim() || (d.qualityNotes || "").trim() || (d.solutions || "").trim() || (d.miscNotes || "").trim());
+
     const scheduleSave = () => {
       state.updatedAt = Date.now();
       statusDot.classList.add("saving");
@@ -1273,14 +1282,26 @@
       clearTimeout(saveTimer);
       saveTimer = setTimeout(async () => {
         try {
-          await saveCurrent(state);
-          statusDot.classList.remove("saving");
-          saveStatusText.textContent = "ذخیره شد";
+          await saveCurrent({ ...state, activeArchiveId });
+          // Auto-sync into Archive whenever editing an archived report or once real data exists
+          if (activeArchiveId || hasMeaningfulData(state)) {
+            const savedMeta = await saveToArchiveDB(state, activeArchiveId);
+            if (!activeArchiveId) {
+              activeArchiveId = savedMeta.archiveId;
+              await saveCurrent({ ...state, activeArchiveId });
+            }
+            await updateArchiveBadge();
+            statusDot.classList.remove("saving");
+            saveStatusText.textContent = "ذخیره خودکار در آرشیو ✓";
+          } else {
+            statusDot.classList.remove("saving");
+            saveStatusText.textContent = "ذخیره شد";
+          }
         } catch {
           statusDot.classList.remove("saving");
           saveStatusText.textContent = "حالت پیش‌نمایش";
         }
-      }, 200);
+      }, 300);
     };
 
     const formatBytes = (b) => {
@@ -1427,8 +1448,15 @@
       const container = document.getElementById(listId);
       container.innerHTML = "";
       state[key].forEach((p) => {
+        const block = document.createElement("div");
+        block.style.borderTop = "1px solid var(--border)";
+        block.style.padding = "7px 0";
+
         const row = document.createElement("div");
         row.className = "compact-row";
+        row.style.borderTop = "0";
+        row.style.padding = "0";
+
         const wrap = document.createElement("div");
         wrap.className = "compact-name-wrap";
         const del = document.createElement("button");
@@ -1456,8 +1484,27 @@
         hr.oninput = () => { p.hours = hr.value; scheduleSave(); };
 
         row.append(wrap, st, hr);
-        container.appendChild(row);
+
+        const note = document.createElement("textarea");
+        note.className = "text-box";
+        note.rows = 1;
+        note.style.marginTop = "6px";
+        note.style.minHeight = "34px";
+        note.style.padding = "5px 9px";
+        note.style.fontSize = "12px";
+        note.placeholder = "توضیحات...";
+        note.value = p.note || "";
+        note.addEventListener("input", () => {
+          p.note = note.value;
+          autoGrow(note);
+          scheduleSave();
+        });
+
+        block.append(row, note);
+        container.appendChild(block);
+        autoGrow(note);
       });
+      if (container.firstElementChild) container.firstElementChild.style.borderTop = "0";
     };
 
     const renderMachinery = () => {
@@ -1629,8 +1676,8 @@
     // Add buttons
     document.getElementById("addActivityBtn").onclick = () => { state.activities.push({ id: uid(), text: "" }); renderActivities(); updateBadges(); scheduleSave(); };
     document.getElementById("addGeneralActivityBtn").onclick = () => { state.generalActivities.push({ id: uid(), desc:"", amount:"", share:"", unit:"", location:"", dailyVol:"", doneSoFar:"", percent:"" }); renderGeneralActivities(); scheduleSave(); };
-    document.getElementById("addStaffBtn").onclick = () => { state.staff.push({ id: uid(), name: "", count: 0, hours: "0:00" }); renderPersonnelList("staffList","staff"); updateBadges(); scheduleSave(); };
-    document.getElementById("addWorkforceBtn").onclick = () => { state.workforce.push({ id: uid(), name: "", count: 0, hours: "0:00" }); renderPersonnelList("workforceList","workforce"); updateBadges(); scheduleSave(); };
+    document.getElementById("addStaffBtn").onclick = () => { state.staff.push({ id: uid(), name: "", count: 0, hours: "0:00", note: "" }); renderPersonnelList("staffList","staff"); updateBadges(); scheduleSave(); };
+    document.getElementById("addWorkforceBtn").onclick = () => { state.workforce.push({ id: uid(), name: "", count: 0, hours: "0:00", note: "" }); renderPersonnelList("workforceList","workforce"); updateBadges(); scheduleSave(); };
     document.getElementById("addMachineBtn").onclick = () => { state.machinery.push({ id: uid(), name: "", count: 0, hours: "0:00", note:"", defect:"", noWork:"" }); renderMachinery(); updateBadges(); scheduleSave(); };
     document.getElementById("addMaterialBtn").onclick = () => { state.materials.push({ id: uid(), desc:"", unit:"", incoming:"", used:"", note:"" }); renderMaterials(); updateBadges(); scheduleSave(); };
     document.getElementById("addTestBtn").onclick = () => { state.tests.push({ id: uid(), title:"", location:"" }); renderSimpleCards("testsList","tests",[["title","عنوان آزمایش",true],["location","موقعیت انجام آزمایش",true]]); scheduleSave(); };
@@ -1718,10 +1765,10 @@
         const s = data.staff?.[i] || {};
         const w = data.workforce?.[i] || {};
         pRows.push(`<tr>
-          <td class="txt-r">${esc(s.name || "")}</td>
+          <td class="txt-r">${esc(s.name || "")}${s.note ? `<div class="pre" style="font-size:8.5px;color:#4b5563;">${esc(s.note)}</div>` : ""}</td>
           <td style="width:32px;">${s.name ? toFa(s.count || 0) : ""}</td>
           <td class="ltr" style="width:42px;">${s.name ? esc(s.hours || "0:00") : ""}</td>
-          <td class="txt-r">${esc(w.name || "")}</td>
+          <td class="txt-r">${esc(w.name || "")}${w.note ? `<div class="pre" style="font-size:8.5px;color:#4b5563;">${esc(w.note)}</div>` : ""}</td>
           <td style="width:32px;">${w.name ? toFa(w.count || 0) : ""}</td>
           <td class="ltr" style="width:42px;">${w.name ? esc(w.hours || "0:00") : ""}</td>
         </tr>`);
@@ -2163,19 +2210,20 @@
       catch { archiveListEl.innerHTML = `<div class="empty-state">دسترسی به آرشیو در این حالت فعال نیست.</div>`; }
     };
 
-    const saveNowArchive = async () => {
+    const saveAsNewArchive = async () => {
       try {
-        const saved = await saveToArchiveDB(state, activeArchiveId);
+        const saved = await saveToArchiveDB(state, null);
         activeArchiveId = saved.archiveId;
+        await saveCurrent({ ...state, activeArchiveId });
         await updateArchiveBadge();
-        showToast("در آرشیو ذخیره شد");
+        showToast("به عنوان گزارش جدید در آرشیو ذخیره شد");
         if (archiveDialog.open) { archiveLimit = 30; drawArchive(); }
       } catch { showToast("ذخیره در آرشیو انجام نشد"); }
     };
 
     archiveSearchEl.oninput = () => { archiveLimit = 30; drawArchive(); };
     document.getElementById("headerArchiveBtn").onclick = openArchive;
-    document.getElementById("archiveSaveNowBtn").onclick = saveNowArchive;
+    document.getElementById("archiveSaveAsNewBtn").onclick = saveAsNewArchive;
     document.getElementById("archiveNewReportBtn").onclick = () => { startFreshDay(); archiveDialog.close(); };
     document.getElementById("closeArchiveBtn").onclick = () => archiveDialog.close();
     archiveDialog.addEventListener("click", (e) => { if (e.target === archiveDialog) archiveDialog.close(); });
@@ -2197,6 +2245,7 @@
         if (saved === "__TIMEOUT__") { saveStatusText.textContent = "حالت پیش‌نمایش"; return; }
         if (saved && saved.meta) {
           const def = createDefaultState();
+          activeArchiveId = saved.activeArchiveId || null;
           state = { ...def, ...saved, meta: { ...def.meta, ...saved.meta }, photos: Array.isArray(saved.photos) ? saved.photos : [] };
           renderAll();
           saveStatusText.textContent = "بازیابی از حافظه";
