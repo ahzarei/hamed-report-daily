@@ -4,1206 +4,996 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f6f7f8" />
-  <meta name="description" content="چک‌لیست روزانه کنترل کارگاه با ذخیره محلی در مرورگر، افزودن تصویر و خروجی PDF" />
+  <meta name="description" content="گزارش روزانه کارگاهی بیمارستان مهربان با ذخیره محلی، آرشیو و خروجی PDF رسمی" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="گزارش کارگاه" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>چک‌لیست روزانه کنترل کارگاه</title>
+  <title>گزارش روزانه کارگاهی</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-:root {
-  --bg: #f6f7f8;
-  --surface: #ffffff;
-  --surface-subtle: #f1f3f5;
-  --border: #e5e7eb;
-  --border-strong: #d1d5db;
-  --text: #111827;
-  --text-muted: #6b7280;
-  --primary: #18181b;
-  --primary-hover: #27272a;
-  --present-bg: #ecfdf5;
-  --present-border: #6ee7b7;
-  --present-text: #065f46;
-  --absent-bg: #fef2f2;
-  --absent-border: #fca5a5;
-  --absent-text: #991b1b;
-  --leave-bg: #fffbeb;
-  --leave-border: #fcd34d;
-  --leave-text: #92400e;
-  --danger: #b91c1c;
-  --radius: 14px;
-  --radius-sm: 10px;
-  --font: "Vazirmatn", "IRANSans", Tahoma, "Segoe UI", system-ui, sans-serif;
-}
-
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-html, body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-button, input, textarea {
-  font: inherit;
-  color: inherit;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* App Shell */
-.app-shell {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 16px 14px calc(92px + env(safe-area-inset-bottom));
-}
-
-.app-header {
-  margin-bottom: 14px;
-}
-
-.header-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.title-wrap {
-  flex: 1;
-  min-width: 0;
-}
-
-.title-input {
-  width: 100%;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 2px 4px;
-  margin: -2px -4px 4px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.4;
-}
-
-.title-input:focus {
-  outline: none;
-  background: var(--surface);
-  border-color: var(--border-strong);
-}
-
-.save-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #10b981;
-  display: inline-block;
-}
-
-.status-dot.saving {
-  background: #f59e0b;
-}
-
-.icon-btn {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.icon-btn:active {
-  transform: scale(0.96);
-}
-
-.meta-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 8px;
-}
-
-.field-full {
-  grid-column: 1 / -1;
-}
-
-.field-select {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 500;
-  width: 100%;
-  font-family: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-.field-select:focus {
-  outline: none;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-}
-
-.field-label {
-  font-size: 11px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.field-input {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 500;
-  width: 100%;
-}
-
-.field-input:focus {
-  outline: none;
-}
-
-/* Cards */
-.app-main {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.card-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.card-badge {
-  font-size: 12px;
-  color: var(--text-muted);
-  background: var(--surface-subtle);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Staff Attendance Row */
-.staff-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 0;
-  border-top: 1px solid var(--border);
-}
-
-.staff-row:first-child {
-  border-top: 0;
-  padding-top: 2px;
-}
-
-.row-label-wrap {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-}
-
-.row-name-input {
-  border: 1px solid transparent;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 500;
-  width: 100%;
-  min-width: 0;
-  padding: 3px 4px;
-  border-radius: 6px;
-}
-
-.row-name-input:focus {
-  outline: none;
-  background: var(--bg);
-  border-color: var(--border-strong);
-}
-
-.seg-group {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 1fr);
-  background: var(--surface-subtle);
-  padding: 2px;
-  border-radius: 9px;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.seg-btn {
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 500;
-  padding: 5px 8px;
-  border-radius: 7px;
-  cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
-  white-space: nowrap;
-}
-
-.seg-btn.active[data-status="present"] {
-  background: var(--present-bg);
-  border-color: var(--present-border);
-  color: var(--present-text);
-  font-weight: 600;
-}
-
-.seg-btn.active[data-status="absent"] {
-  background: var(--absent-bg);
-  border-color: var(--absent-border);
-  color: var(--absent-text);
-  font-weight: 600;
-}
-
-.seg-btn.active[data-status="leave"] {
-  background: var(--leave-bg);
-  border-color: var(--leave-border);
-  color: var(--leave-text);
-  font-weight: 600;
-}
-
-/* Contractor Row */
-.contractor-row {
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.contractor-row:first-child {
-  border-top: 0;
-  padding-top: 2px;
-}
-
-.contractor-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.stepper {
-  display: inline-flex;
-  align-items: center;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 2px;
-  flex-shrink: 0;
-}
-
-.stepper-btn {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.stepper-btn:active {
-  transform: scale(0.94);
-}
-
-.stepper-val {
-  min-width: 30px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.note-input {
-  width: 100%;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 13px;
-  line-height: 1.5;
-  resize: none;
-  overflow: hidden;
-  min-height: 52px;
-  field-sizing: content;
-}
-
-.note-input:focus {
-  outline: none;
-  background: var(--surface);
-  border-color: var(--border-strong);
-}
-
-.delete-row-btn {
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 15px;
-  padding: 2px 5px;
-  cursor: pointer;
-  border-radius: 6px;
-  flex-shrink: 0;
-}
-
-.delete-row-btn:hover {
-  color: var(--danger);
-  background: var(--absent-bg);
-}
-
-.add-row-btn {
-  margin-top: 8px;
-  width: 100%;
-  border: 1px dashed var(--border-strong);
-  background: transparent;
-  color: var(--text-muted);
-  padding: 7px 10px;
-  border-radius: 9px;
-  font-size: 13px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-
-.add-row-btn:hover {
-  color: var(--text);
-  background: var(--bg);
-}
-
-/* Notes */
-.notes-input {
-  width: 100%;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 14px;
-  line-height: 1.6;
-  resize: none;
-  overflow: hidden;
-  min-height: 76px;
-  field-sizing: content;
-}
-
-.notes-input:focus {
-  outline: none;
-  background: var(--surface);
-  border-color: var(--border-strong);
-}
-
-/* Photos */
-.upload-zone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px dashed var(--border-strong);
-  background: var(--bg);
-  border-radius: 10px;
-  padding: 14px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.upload-zone:hover {
-  color: var(--text);
-  border-color: var(--text-muted);
-}
-
-.photo-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.photo-grid:empty {
-  margin-top: 0;
-}
-
-.photo-card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--bg);
-  position: relative;
-}
-
-.photo-card img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  display: block;
-}
-
-.photo-remove {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(17, 24, 39, 0.72);
-  color: #fff;
-  font-size: 13px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.photo-caption {
-  width: 100%;
-  border: 0;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  padding: 6px 8px;
-  font-size: 12px;
-}
-
-.photo-caption:focus {
-  outline: none;
-  background: #fafafa;
-}
-
-/* Sticky Action Bar */
-.action-bar, .preview-bar {
-  position: fixed;
-  right: 0;
-  left: 0;
-  bottom: 0;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  z-index: 20;
-}
-
-.preview-bar[hidden] {
-  display: none;
-}
-
-.btn {
-  border-radius: 10px;
-  padding: 11px 16px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 120px;
-}
-
-.btn-primary {
-  background: var(--primary);
-  color: #fff;
-  flex: 1;
-  max-width: 300px;
-}
-
-.btn-primary:hover {
-  background: var(--primary-hover);
-}
-
-.btn-secondary {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border-strong);
-  max-width: 160px;
-}
-
-/* Dialog */
-.sheet-dialog {
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px;
-  width: min(92vw, 380px);
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
-}
-
-.sheet-dialog::backdrop {
-  background: rgba(17, 24, 39, 0.32);
-  backdrop-filter: blur(2px);
-}
-
-.sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.sheet-head h3 {
-  margin: 0;
-  font-size: 15px;
-}
-
-.sheet-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.sheet-btn {
-  width: 100%;
-  text-align: right;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  display: block;
-}
-
-.sheet-btn:hover {
-  background: var(--surface-subtle);
-}
-
-.sheet-btn-danger {
-  color: var(--danger);
-  border-color: var(--absent-border);
-  background: var(--absent-bg);
-}
-
-.sheet-hint {
-  margin: 12px 0 0;
-  font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.6;
-}
-
-.archive-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 50vh;
-  overflow-y: auto;
-}
-
-.header-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.archive-chip-btn {
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-}
-
-.archive-chip-btn:active {
-  transform: scale(0.96);
-}
-
-.archive-badge {
-  background: var(--surface-subtle);
-  color: var(--text-muted);
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 999px;
-}
-
-.archive-toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.archive-search {
-  width: 100%;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  border-radius: 9px;
-  padding: 8px 10px;
-  font-size: 13px;
-}
-
-.archive-search:focus {
-  outline: none;
-  background: var(--surface);
-  border-color: var(--border-strong);
-}
-
-.archive-quick-row {
-  display: flex;
-  gap: 6px;
-}
-
-.archive-quick-row .mini-btn {
-  flex: 1;
-  padding: 7px 10px;
-  font-weight: 600;
-}
-
-.archive-meter {
-  font-size: 11px;
-  color: var(--text-muted);
-  background: var(--surface-subtle);
-  border-radius: 8px;
-  padding: 6px 9px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.archive-item {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px;
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.archive-item-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.archive-load-more {
-  width: 100%;
-  border: 1px dashed var(--border-strong);
-  background: transparent;
-  color: var(--text-muted);
-  border-radius: 9px;
-  padding: 8px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.archive-meta {
-  min-width: 0;
-  flex: 1;
-}
-
-.archive-date {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.archive-sub {
-  font-size: 12px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.archive-actions {
-  display: inline-flex;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.mini-btn {
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  border-radius: 7px;
-  padding: 4px 8px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.mini-btn-danger {
-  color: var(--danger);
-  border-color: var(--absent-border);
-  background: var(--absent-bg);
-}
-
-.empty-state {
-  text-align: center;
-  font-size: 13px;
-  color: var(--text-muted);
-  padding: 18px 8px;
-}
-
-.rp-summary {
-  margin-top: 6px;
-  font-size: 12px;
-  color: #374151;
-}
-
-.rp-total-row td {
-  background: #f9fafb;
-  font-weight: 700;
-}
-
-/* Toast */
-.toast {
-  position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-16px);
-  background: var(--primary);
-  color: #fff;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 40;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-/* Printable Report Layout (hidden on screen unless preview mode) */
-.print-report {
-  display: none;
-  background: #fff;
-  color: #111;
-}
-
-body.preview-mode .app-shell {
-  display: none;
-}
-
-body.preview-mode .print-report {
-  display: block;
-  max-width: 794px;
-  margin: 16px auto 90px;
-  padding: 28px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
-}
-
-.rp-header {
-  border-bottom: 2px solid #111;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-
-.rp-title {
-  margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.rp-meta {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  font-size: 13px;
-}
-
-.rp-section {
-  margin-bottom: 18px;
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-
-.rp-section-flow {
-  break-inside: auto;
-  page-break-inside: auto;
-}
-
-.rp-section h3 {
-  margin: 0 0 8px;
-  font-size: 14px;
-  font-weight: 700;
-  border-right: 3px solid #111;
-  padding-right: 8px;
-  break-after: avoid;
-  page-break-after: avoid;
-}
-
-.rp-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.rp-table thead {
-  display: table-header-group;
-}
-
-.rp-table tr {
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-
-.rp-table th, .rp-table td {
-  border: 1px solid #d1d5db;
-  padding: 7px 10px;
-  text-align: right;
-  vertical-align: top;
-}
-
-.rp-table th {
-  background: #f3f4f6;
-  font-weight: 600;
-}
-
-.rp-table .col-center {
-  text-align: center;
-  width: 80px;
-}
-
-.rp-notes-box {
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  padding: 10px 12px;
-  font-size: 13px;
-  min-height: 48px;
-  white-space: pre-wrap;
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-
-.rp-photos {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.rp-photo-item {
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  overflow: hidden;
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-
-.rp-photo-item img {
-  width: 100%;
-  height: 190px;
-  object-fit: cover;
-  display: block;
-}
-
-.rp-photo-cap {
-  padding: 5px 8px;
-  font-size: 12px;
-  color: #374151;
-  border-top: 1px solid #e5e7eb;
-}
-
-.rp-sign {
-  margin-top: 28px;
-  display: flex;
-  justify-content: flex-end;
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-
-.rp-sign-box {
-  text-align: center;
-  min-width: 180px;
-  font-size: 13px;
-}
-
-.rp-sign-line {
-  margin-top: 34px;
-  border-top: 1px solid #9ca3af;
-  padding-top: 4px;
-  font-size: 12px;
-  color: #4b5563;
-}
-
-/* Print Stylesheet: margin: 0 suppresses browser URL/date header & footer */
-@page {
-  size: A4 portrait;
-  margin: 0;
-}
-
-@media print {
-  html, body {
-    background: #fff !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .print-report {
-    display: block !important;
-    margin: 0 !important;
-    padding: 12mm 13mm !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    max-width: none !important;
-  }
-
-  .rp-table th {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-    background: #f3f4f6 !important;
-  }
-}
-
-</style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-subtle: #f1f3f5;
+      --border: #e4e7ec;
+      --border-strong: #cbd2d9;
+      --text: #111827;
+      --text-muted: #667085;
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --accent: #facc15;
+      --accent-soft: #fef9c3;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --ok: #10b981;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select { font: inherit; color: inherit; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* Shell */
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .app-header {
+      margin-bottom: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 999px; background: var(--ok); display: inline-block;
+    }
+    .status-dot.saving { background: #f59e0b; }
+
+    .header-actions {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+
+    .chip-btn {
+      height: 36px; padding: 0 10px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface); font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .chip-btn:active { transform: scale(0.96); }
+
+    .badge {
+      background: var(--surface-subtle); color: var(--text-muted);
+      font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-btn {
+      width: 36px; height: 36px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Sticky Horizontal Tabs */
+    .tabs-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: rgba(245, 246, 248, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 6px 0 10px;
+      margin: 0 -12px 6px;
+      padding-inline: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .tab-btn.active .badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .grid-full { grid-column: 1 / -1; }
+
+    @media (max-width: 420px) {
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 500;
+      width: 100%;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus { outline: none; }
+
+    .auto-grow {
+      resize: none;
+      overflow: hidden;
+      line-height: 1.6;
+      field-sizing: content;
+      min-height: 44px;
+    }
+
+    .text-box {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      resize: none;
+      overflow: hidden;
+      line-height: 1.6;
+      field-sizing: content;
+      min-height: 54px;
+    }
+    .text-box:focus { outline: none; background: var(--surface); border-color: var(--border-strong); }
+
+    /* Repeatable List Items */
+    .item-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .sub-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sub-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .row-index {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      min-width: 24px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .del-btn {
+      border: 0; background: transparent; color: var(--text-muted);
+      font-size: 16px; width: 26px; height: 26px; border-radius: 6px;
+      cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .del-btn:hover { color: var(--danger); background: var(--danger-bg); }
+
+    .add-btn {
+      margin-top: 8px; width: 100%; border: 1px dashed var(--border-strong);
+      background: transparent; color: var(--text-muted); padding: 8px 10px;
+      border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .add-btn:hover { color: var(--text); background: var(--bg); }
+
+    /* Compact Personnel / Machinery rows */
+    .compact-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+    }
+    .compact-row:first-child { border-top: 0; padding-top: 2px; }
+
+    .compact-name-wrap {
+      display: flex; align-items: center; gap: 4px; min-width: 0;
+    }
+
+    .compact-name {
+      border: 1px solid transparent; background: transparent;
+      font-size: 13px; font-weight: 500; width: 100%; min-width: 0;
+      padding: 3px 4px; border-radius: 6px;
+    }
+    .compact-name:focus { outline: none; background: var(--bg); border-color: var(--border-strong); }
+
+    .stepper {
+      display: inline-flex; align-items: center;
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1px; flex-shrink: 0;
+    }
+    .stepper-btn {
+      width: 26px; height: 26px; border: 0; border-radius: 6px;
+      background: var(--surface); font-size: 15px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .stepper-val {
+      min-width: 26px; text-align: center; font-size: 12.5px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hour-input {
+      width: 58px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 12px;
+      text-align: center;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+    .hour-input:focus { outline: none; background: var(--surface); border-color: var(--border-strong); }
+
+    .col-hint-row {
+      display: flex; justify-content: flex-end; gap: 38px;
+      font-size: 11px; color: var(--text-muted); padding-bottom: 4px;
+      padding-left: 16px;
+    }
+
+    /* Progress matrix */
+    .block-tabs {
+      display: flex; gap: 6px; margin-bottom: 10px;
+    }
+    .block-pill {
+      flex: 1; padding: 7px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--bg); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .block-pill.active {
+      background: var(--accent-soft); border-color: var(--accent); color: #713f12;
+    }
+
+    /* Photos & Logo */
+    .upload-zone {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px dashed var(--border-strong); background: var(--bg);
+      border-radius: 10px; padding: 13px; font-size: 13px; font-weight: 500;
+      color: var(--text-muted); cursor: pointer;
+    }
+    .upload-zone:hover { color: var(--text); }
+
+    .logo-row {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-preview {
+      width: 52px; height: 52px; border: 1px solid var(--border);
+      border-radius: 10px; object-fit: contain; background: #fff; padding: 3px;
+    }
+
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px;
+    }
+    .photo-grid:empty { margin-top: 0; }
+    .photo-card {
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      background: var(--bg); position: relative;
+    }
+    .photo-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+    .photo-remove {
+      position: absolute; top: 6px; left: 6px; width: 26px; height: 26px;
+      border: 0; border-radius: 999px; background: rgba(17, 24, 39, 0.72);
+      color: #fff; font-size: 13px; cursor: pointer;
+    }
+    .photo-caption {
+      width: 100%; border: 0; border-top: 1px solid var(--border);
+      background: var(--surface); padding: 6px 8px; font-size: 12px;
+      resize: none; overflow: hidden; field-sizing: content;
+    }
+    .photo-caption:focus { outline: none; }
+
+    /* Sticky Action Bar */
+    .action-bar, .preview-bar {
+      position: fixed; right: 0; left: 0; bottom: 0;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: center; gap: 8px; z-index: 25;
+    }
+    .preview-bar[hidden] { display: none; }
+
+    .btn {
+      border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-width: 110px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; max-width: 300px; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+
+    /* Dialogs */
+    .sheet-dialog {
+      border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      width: min(94vw, 420px); background: var(--surface); color: var(--text);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+    }
+    .sheet-dialog::backdrop { background: rgba(17, 24, 39, 0.35); backdrop-filter: blur(2px); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .sheet-head h3 { margin: 0; font-size: 15px; }
+    .sheet-actions { display: flex; flex-direction: column; gap: 8px; }
+    .sheet-btn {
+      width: 100%; text-align: right; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); font-size: 13px;
+      font-weight: 500; cursor: pointer; display: block;
+    }
+    .sheet-btn:hover { background: var(--surface-subtle); }
+    .sheet-btn-danger { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+    .sheet-hint { margin: 10px 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+    /* Archive */
+    .archive-toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .archive-search {
+      width: 100%; border: 1px solid var(--border); background: var(--bg);
+      border-radius: 9px; padding: 8px 10px; font-size: 13px;
+    }
+    .archive-quick-row { display: flex; gap: 6px; }
+    .archive-meter {
+      font-size: 11px; color: var(--text-muted); background: var(--surface-subtle);
+      border-radius: 8px; padding: 6px 9px; display: flex; justify-content: space-between;
+    }
+    .archive-list { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; }
+    .archive-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      background: var(--bg); display: flex; flex-direction: column; gap: 8px;
+    }
+    .archive-date { font-size: 13px; font-weight: 700; }
+    .archive-sub { font-size: 12px; color: var(--text-muted); }
+    .archive-actions { display: inline-flex; gap: 5px; }
+    .mini-btn {
+      flex: 1; border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--text); border-radius: 7px; padding: 5px 8px; font-size: 12px;
+      font-weight: 600; cursor: pointer;
+    }
+    .mini-btn-danger { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+    .empty-state { text-align: center; font-size: 13px; color: var(--text-muted); padding: 18px 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: var(--primary); color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; opacity: 0; pointer-events: none; transition: 0.2s ease; z-index: 40;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =====================================================================
+       Official Printable Form (A4 Landscape, crisp yellow/black grid)
+       ===================================================================== */
+    .print-report {
+      display: none;
+      background: #fff;
+      color: #000;
+    }
+
+    body.preview-mode .app-shell { display: none; }
+    body.preview-mode .print-report {
+      display: block;
+      width: min(98vw, 1120px);
+      margin: 14px auto 96px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      overflow-x: auto;
+    }
+
+    .of-title {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      border: 1.5px solid #000;
+      border-bottom: 0;
+      padding: 6px;
+      margin: 0;
+      background: #fff;
+    }
+
+    .of-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      line-height: 1.35;
+      table-layout: fixed;
+    }
+
+    .of-table th, .of-table td {
+      border: 1px solid #000;
+      padding: 3px 5px;
+      text-align: center;
+      vertical-align: middle;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .of-table .txt-r { text-align: right; }
+    .of-table .pre { white-space: pre-wrap; }
+    .of-table .bg-y {
+      background: #fde047 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-weight: 700;
+    }
+    .of-table .bg-g {
+      background: #f3f4f6 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-weight: 700;
+    }
+    .of-table .bg-red-txt { color: #dc2626; font-weight: 700; }
+    .of-table .ltr { direction: ltr; font-variant-numeric: tabular-nums; }
+    .of-table thead { display: table-header-group; }
+    .of-table tr { break-inside: avoid; page-break-inside: avoid; }
+
+    .of-block {
+      margin-top: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .of-block-flow {
+      margin-top: 6px;
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+    .of-block-title {
+      background: #fde047 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      border: 1px solid #000;
+      border-bottom: 0;
+      text-align: center;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 6px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .of-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      align-items: start;
+      margin-top: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .of-three-col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 6px;
+      align-items: start;
+      margin-top: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .of-logo {
+      max-width: 78px;
+      max-height: 62px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .of-sign-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid #000;
+      margin-top: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .of-sign-cell {
+      border-left: 1px solid #000;
+      min-height: 66px;
+      padding: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .of-sign-cell:last-child { border-left: 0; }
+    .of-sign-name { font-weight: 500; font-size: 10.5px; color: #374151; }
+
+    .of-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid #000;
+    }
+    .of-photo-card {
+      border: 1px solid #9ca3af;
+      overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .of-photo-card img {
+      width: 100%; height: 145px; object-fit: cover; display: block;
+    }
+    .of-photo-cap {
+      padding: 3px 6px; font-size: 10px; text-align: right;
+      border-top: 1px solid #d1d5db; white-space: pre-wrap;
+    }
+
+    /* Print Stylesheet: A4 Landscape, margin: 0 hides browser URL/date headers */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .print-report {
+        display: block !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 7mm 8mm !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <!-- Main Mobile-First App Shell (hidden during print) -->
-  <div class="app-shell no-print" id="appShell">
+  <div class="app-shell no-print">
     <header class="app-header">
       <div class="header-top">
-        <div class="title-wrap">
-          <input
-            type="text"
-            id="reportTitle"
-            class="title-input"
-            value="چک‌لیست روزانه کنترل کارگاه بیمارستان مهرگان"
-            aria-label="عنوان گزارش"
-          />
-          <div class="save-status" id="saveStatus" aria-live="polite">
-            <span class="status-dot"></span>
+        <div class="brand">
+          <h1>گزارش روزانه کارگاهی</h1>
+          <div class="save-status" aria-live="polite">
+            <span class="status-dot" id="statusDot"></span>
             <span id="saveStatusText">ذخیره خودکار</span>
           </div>
         </div>
         <div class="header-actions">
-          <button type="button" class="archive-chip-btn" id="headerArchiveBtn" aria-label="باز کردن آرشیو">
+          <button type="button" class="chip-btn" id="headerArchiveBtn">
             <span>آرشیو</span>
-            <span class="archive-badge" id="archiveCountBadge">۰</span>
+            <span class="badge" id="archiveCountBadge">۰</span>
           </button>
-          <button type="button" class="icon-btn" id="openMenuBtn" aria-label="گزینه‌ها و پشتیبان">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="5" r="1"></circle>
-              <circle cx="12" cy="12" r="1"></circle>
-              <circle cx="12" cy="19" r="1"></circle>
+          <button type="button" class="icon-btn" id="openMenuBtn" aria-label="تنظیمات">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle>
             </svg>
           </button>
         </div>
       </div>
-
-      <div class="meta-grid">
-        <label class="field">
-          <span class="field-label">روز هفته</span>
-          <select id="reportWeekday" class="field-select" aria-label="روز هفته">
-            <option value="شنبه">شنبه</option>
-            <option value="یکشنبه">یکشنبه</option>
-            <option value="دوشنبه">دوشنبه</option>
-            <option value="سه‌شنبه">سه‌شنبه</option>
-            <option value="چهارشنبه">چهارشنبه</option>
-            <option value="پنجشنبه">پنجشنبه</option>
-            <option value="جمعه">جمعه</option>
-          </select>
-        </label>
-        <label class="field">
-          <span class="field-label">تاریخ</span>
-          <input type="text" id="reportDate" class="field-input" inputmode="text" placeholder="۱۴۰۵/۱۰/۱۰" />
-        </label>
-        <label class="field field-full">
-          <span class="field-label">سرپرست نظارت</span>
-          <input type="text" id="supervisorName" class="field-input" value="مهندس حمید زارعی" placeholder="نام سرپرست نظارت" />
-        </label>
-      </div>
     </header>
 
-    <main class="app-main">
-      <!-- Section 1: Attendance -->
-      <section class="card" aria-labelledby="sec1Title">
-        <div class="card-head">
-          <h2 id="sec1Title" class="card-title">۱- حضور عوامل اجرایی</h2>
-          <span class="card-badge" id="attendanceCount">۰ از ۵</span>
+    <nav class="tabs-wrap" aria-label="بخش‌های گزارش">
+      <div class="tabs" id="tabsBar">
+        <button type="button" class="tab-btn active" data-tab="info">مشخصات</button>
+        <button type="button" class="tab-btn" data-tab="activities">فعالیت‌ها <span class="badge" id="badgeActivities">۰</span></button>
+        <button type="button" class="tab-btn" data-tab="personnel">پرسنل <span class="badge" id="badgePersonnel">۰</span></button>
+        <button type="button" class="tab-btn" data-tab="machinery">ماشین‌آلات <span class="badge" id="badgeMachinery">۰</span></button>
+        <button type="button" class="tab-btn" data-tab="materials">مصالح و پیشرفت <span class="badge" id="badgeMaterials">۰</span></button>
+        <button type="button" class="tab-btn" data-tab="safety">ایمنی و سایر</button>
+        <button type="button" class="tab-btn" data-tab="photos">تصاویر <span class="badge" id="badgePhotos">۰</span></button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- TAB 1: Header & Info -->
+      <section class="tab-panel active" data-panel="info">
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">مشخصات پروژه و گزارش</h2></div>
+          <div class="grid-2">
+            <label class="field grid-full">
+              <span class="field-label">پروژه</span>
+              <input type="text" class="field-input" data-meta="project" />
+            </label>
+            <label class="field grid-full">
+              <span class="field-label">کارفرما</span>
+              <input type="text" class="field-input" data-meta="employer" />
+            </label>
+            <label class="field">
+              <span class="field-label">نظارت</span>
+              <input type="text" class="field-input" data-meta="consultant" />
+            </label>
+            <label class="field">
+              <span class="field-label">پیمانکار</span>
+              <input type="text" class="field-input" data-meta="contractor" />
+            </label>
+            <label class="field">
+              <span class="field-label">شماره گزارش</span>
+              <input type="text" class="field-input" data-meta="reportNo" placeholder="۱۴۰۵-۲۷۹" />
+            </label>
+            <label class="field">
+              <span class="field-label">ماه</span>
+              <input type="text" class="field-input" data-meta="month" placeholder="دی" />
+            </label>
+            <label class="field">
+              <span class="field-label">روز هفته</span>
+              <select class="field-select" data-meta="weekday">
+                <option value="شنبه">شنبه</option>
+                <option value="یکشنبه">یکشنبه</option>
+                <option value="دوشنبه">دوشنبه</option>
+                <option value="سه‌شنبه">سه‌شنبه</option>
+                <option value="چهارشنبه">چهارشنبه</option>
+                <option value="پنجشنبه">پنجشنبه</option>
+                <option value="جمعه">جمعه</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">تاریخ</span>
+              <input type="text" class="field-input" data-meta="date" placeholder="۱۴۰۵/۱۰/۱۰" />
+            </label>
+          </div>
         </div>
-        <div class="list" id="staffList"></div>
-        <button type="button" class="add-row-btn" id="addStaffBtn">
-          <span aria-hidden="true">＋</span>
-          <span>افزودن ردیف</span>
-        </button>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">ساعت کاری، دما و وضعیت جوی</h2></div>
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">شروع کارگاه</span>
+              <input type="text" class="field-input" data-meta="startTime" placeholder="8:00" dir="ltr" />
+            </label>
+            <label class="field">
+              <span class="field-label">خاتمه کارگاه</span>
+              <input type="text" class="field-input" data-meta="endTime" placeholder="17:00" dir="ltr" />
+            </label>
+            <label class="field">
+              <span class="field-label">حداکثر دما (°C)</span>
+              <input type="text" class="field-input" data-meta="tempMax" placeholder="2" dir="ltr" />
+            </label>
+            <label class="field">
+              <span class="field-label">حداقل دما (°C)</span>
+              <input type="text" class="field-input" data-meta="tempMin" placeholder="-5" dir="ltr" />
+            </label>
+            <label class="field">
+              <span class="field-label">وضعیت جوی</span>
+              <input type="text" list="weatherOptions" class="field-input" data-meta="weather" placeholder="آفتابی / برفی..." />
+              <datalist id="weatherOptions">
+                <option value="آفتابی"></option>
+                <option value="نیمه ابری"></option>
+                <option value="ابری"></option>
+                <option value="بارانی"></option>
+                <option value="برفی"></option>
+                <option value="بادی / گردوخاک"></option>
+              </datalist>
+            </label>
+            <label class="field">
+              <span class="field-label">وضعیت زمین</span>
+              <input type="text" list="groundOptions" class="field-input" data-meta="ground" placeholder="خشک / نیمه برفی..." />
+              <datalist id="groundOptions">
+                <option value="خشک"></option>
+                <option value="مرطوب"></option>
+                <option value="گلی"></option>
+                <option value="یخ‌زده"></option>
+                <option value="نیمه برفی"></option>
+                <option value="برفی"></option>
+              </datalist>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">امضاکنندگان و لوگو</h2></div>
+          <div class="grid-2" style="margin-bottom: 10px;">
+            <label class="field">
+              <span class="field-label">سرپرست کارگاه</span>
+              <input type="text" class="field-input" data-meta="siteManager" placeholder="نام و نام خانوادگی" />
+            </label>
+            <label class="field">
+              <span class="field-label">سرپرست نظارت</span>
+              <input type="text" class="field-input" data-meta="supervisor" placeholder="نام و نام خانوادگی" />
+            </label>
+          </div>
+          <div class="logo-row">
+            <img id="logoPreview" class="logo-preview" alt="لوگو" hidden />
+            <label class="upload-zone" style="flex:1; padding:10px;" for="logoInput">
+              <input type="file" id="logoInput" accept="image/*" class="sr-only" />
+              <span>آپلود لوگوی شرکت / کارفرما (اختیاری)</span>
+            </label>
+            <button type="button" class="del-btn" id="removeLogoBtn" hidden title="حذف لوگو">×</button>
+          </div>
+        </div>
       </section>
 
-      <!-- Section 2: Contractors -->
-      <section class="card" aria-labelledby="sec2Title">
-        <div class="card-head">
-          <h2 id="sec2Title" class="card-title">۲- اکیپ پیمانکاران</h2>
-          <span class="card-badge" id="contractorCount">۰ نفر</span>
+      <!-- TAB 2: Activities -->
+      <section class="tab-panel" data-panel="activities">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">فعالیت‌های انجام شده در روز جاری</h2>
+            <span class="badge" id="activitiesCount">۰ مورد</span>
+          </div>
+          <div class="item-list" id="activitiesList"></div>
+          <button type="button" class="add-btn" id="addActivityBtn">＋ افزودن فعالیت</button>
         </div>
-        <div class="list" id="contractorList"></div>
-        <button type="button" class="add-row-btn" id="addContractorBtn">
-          <span aria-hidden="true">＋</span>
-          <span>افزودن اکیپ</span>
-        </button>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">اطلاعات عمومی فعالیت‌ها</h2></div>
+          <div class="item-list" id="generalActivitiesList"></div>
+          <button type="button" class="add-btn" id="addGeneralActivityBtn">＋ افزودن ردیف</button>
+        </div>
       </section>
 
-      <!-- Section 3: Notes -->
-      <section class="card" aria-labelledby="sec3Title">
-        <div class="card-head">
-          <h2 id="sec3Title" class="card-title">۳- توضیحات و نکات</h2>
+      <!-- TAB 3: Personnel -->
+      <section class="tab-panel" data-panel="personnel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">نیروی انسانی کادر (اداری / نظارت / اجرا)</h2>
+            <span class="badge" id="staffTotalBadge">۰ نفر</span>
+          </div>
+          <div class="col-hint-row"><span>تعداد</span><span>ساعت</span></div>
+          <div id="staffList"></div>
+          <button type="button" class="add-btn" id="addStaffBtn">＋ افزودن سمت</button>
         </div>
-        <textarea
-          id="generalNotes"
-          class="notes-input"
-          rows="3"
-          placeholder="موارد مهم، تذکرات یا اتفاقات امروز کارگاه..."
-          aria-label="توضیحات و نکات"
-        ></textarea>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">نیروی انسانی کارگاهی (پیمانکاران)</h2>
+            <span class="badge" id="workforceTotalBadge">۰ نفر</span>
+          </div>
+          <div class="col-hint-row"><span>تعداد</span><span>ساعت</span></div>
+          <div id="workforceList"></div>
+          <button type="button" class="add-btn" id="addWorkforceBtn">＋ افزودن ردیف کارگاهی</button>
+        </div>
       </section>
 
-      <!-- Section 4: Photos -->
-      <section class="card" aria-labelledby="sec4Title">
-        <div class="card-head">
-          <h2 id="sec4Title" class="card-title">۴- تصاویر گزارش</h2>
-          <span class="card-badge" id="photoCount">۰ عکس</span>
+      <!-- TAB 4: Machinery -->
+      <section class="tab-panel" data-panel="machinery">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">ماشین‌آلات و تجهیزات</h2>
+            <span class="badge" id="machineryTotalBadge">۰ دستگاه</span>
+          </div>
+          <div class="item-list" id="machineryList"></div>
+          <button type="button" class="add-btn" id="addMachineBtn">＋ افزودن ماشین‌آلات</button>
+        </div>
+      </section>
+
+      <!-- TAB 5: Materials & Block Progress -->
+      <section class="tab-panel" data-panel="materials">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">مصالح و ابزارآلات وارده و مصرفی</h2>
+            <span class="badge" id="materialsCount">۰ مورد</span>
+          </div>
+          <div class="item-list" id="materialsList"></div>
+          <button type="button" class="add-btn" id="addMaterialBtn">＋ افزودن مصالح / ابزار</button>
         </div>
 
-        <label class="upload-zone" for="photoInput">
-          <input type="file" id="photoInput" accept="image/*" multiple class="sr-only" />
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
-          </svg>
-          <span>افزودن عکس از دوربین یا گالری</span>
-        </label>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">درصد پیشرفت بلوک‌ها</h2></div>
+          <div class="block-tabs" id="blockTabs">
+            <button type="button" class="block-pill active" data-block="A">بلوک A</button>
+            <button type="button" class="block-pill" data-block="B">بلوک B</button>
+            <button type="button" class="block-pill" data-block="basement">زیرزمین</button>
+          </div>
+          <div class="grid-3" id="blockProgressGrid"></div>
+        </div>
+      </section>
 
-        <div class="photo-grid" id="photoGrid"></div>
+      <!-- TAB 6: Safety, Tests, Incidents, Visitors, Misc -->
+      <section class="tab-panel" data-panel="safety">
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">آزمایش‌های انجام گرفته در روز جاری</h2></div>
+          <div class="item-list" id="testsList"></div>
+          <button type="button" class="add-btn" id="addTestBtn">＋ افزودن آزمایش</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">حوادث رخداده</h2></div>
+          <div class="item-list" id="incidentsList"></div>
+          <button type="button" class="add-btn" id="addIncidentBtn">＋ افزودن حادثه</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">بازدیدکنندگان</h2></div>
+          <div class="item-list" id="visitorsList"></div>
+          <button type="button" class="add-btn" id="addVisitorBtn">＋ افزودن بازدیدکننده</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">ایمنی و کیفیت کار</h2></div>
+          <label class="field-label" style="display:block; margin-bottom:4px;">موارد عدم رعایت ایمنی (در صورت خالی بودن، ایمنی رعایت شده است)</label>
+          <textarea class="text-box" data-text="safetyNotes" rows="2" placeholder="شرح موارد ایمنی..."></textarea>
+          <label class="field-label" style="display:block; margin:10px 0 4px;">موارد عدم رعایت مشخصات فنی و کیفیت (در صورت خالی بودن، کیفیت رعایت شده است)</label>
+          <textarea class="text-box" data-text="qualityNotes" rows="2" placeholder="شرح موارد کیفیت..."></textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">راهکار جهت رفع مشکلات</h2></div>
+          <textarea class="text-box" data-text="solutions" rows="2" placeholder="پیشنهادها و راهکارها..."></textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">متفرقه</h2></div>
+          <textarea class="text-box" data-text="miscNotes" rows="2" placeholder="سایر توضیحات..."></textarea>
+        </div>
+      </section>
+
+      <!-- TAB 7: Photos -->
+      <section class="tab-panel" data-panel="photos">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">تصاویر گزارش</h2>
+            <span class="badge" id="photosCount">۰ عکس</span>
+          </div>
+          <label class="upload-zone" for="photoInput">
+            <input type="file" id="photoInput" accept="image/*" multiple class="sr-only" />
+            <span>افزودن عکس از دوربین یا گالری</span>
+          </label>
+          <div class="photo-grid" id="photoGrid"></div>
+        </div>
       </section>
     </main>
 
-    <!-- Sticky Bottom Action Bar -->
     <div class="action-bar">
       <button type="button" class="btn btn-secondary" id="previewBtn">پیش‌نمایش</button>
-      <button type="button" class="btn btn-primary" id="printBtn">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 9V2h12v7"></path>
-          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-          <rect x="6" y="14" width="12" height="8"></rect>
-        </svg>
-        <span>خروجی PDF</span>
-      </button>
+      <button type="button" class="btn btn-primary" id="printBtn">خروجی PDF رسمی</button>
     </div>
   </div>
 
-  <!-- Printable / Preview A4 Report -->
-  <section class="print-report" id="printReport" aria-label="گزارش چاپی"></section>
+  <!-- Official Printable Report -->
+  <section class="print-report" id="printReport" aria-label="گزارش رسمی چاپی"></section>
 
-  <!-- Floating bar shown only in preview mode -->
   <div class="preview-bar no-print" id="previewBar" hidden>
     <button type="button" class="btn btn-secondary" id="closePreviewBtn">بازگشت به ویرایش</button>
     <button type="button" class="btn btn-primary" id="previewPrintBtn">ذخیره / چاپ PDF</button>
   </div>
 
-  <!-- Minimal Options Dialog -->
+  <!-- Options Dialog -->
   <dialog class="sheet-dialog no-print" id="menuDialog">
     <div class="sheet-head">
-      <h3>تنظیمات، آرشیو و پشتیبان</h3>
+      <h3>تنظیمات و پشتیبان</h3>
       <button type="button" class="icon-btn" id="closeMenuBtn" aria-label="بستن">✕</button>
     </div>
     <div class="sheet-actions">
       <button type="button" class="sheet-btn" id="saveArchiveBtn">ذخیره گزارش فعلی در آرشیو</button>
       <button type="button" class="sheet-btn" id="openArchiveBtn">آرشیو گزارش‌های قبلی</button>
-      <button type="button" class="sheet-btn" id="newReportBtn">شروع گزارش جدید (پاک کردن مقادیر)</button>
+      <button type="button" class="sheet-btn" id="newReportBtn">شروع گزارش جدید (حفظ مشخصات پایه)</button>
       <button type="button" class="sheet-btn" id="exportBackupBtn">دانلود فایل پشتیبان (JSON)</button>
       <label class="sheet-btn" for="importBackupInput">
         بازیابی از فایل پشتیبان
@@ -1211,9 +1001,7 @@ body.preview-mode .print-report {
       </label>
       <button type="button" class="sheet-btn sheet-btn-danger" id="resetAllBtn">بازنشانی به حالت پیش‌فرض</button>
     </div>
-    <p class="sheet-hint">
-      همه اطلاعات و عکس‌ها فقط روی مرورگر همین دستگاه (IndexedDB) ذخیره می‌شوند و با رفرش صفحه پاک نمی‌شوند.
-    </p>
+    <p class="sheet-hint">همه اطلاعات و عکس‌ها فقط روی مرورگر همین دستگاه ذخیره می‌شوند و با رفرش صفحه پاک نمی‌شوند.</p>
   </dialog>
 
   <!-- Archive Dialog -->
@@ -1227,14 +1015,8 @@ body.preview-mode .print-report {
         <button type="button" class="mini-btn" id="archiveSaveNowBtn">ذخیره گزارش فعلی</button>
         <button type="button" class="mini-btn" id="archiveNewReportBtn">＋ گزارش جدید</button>
       </div>
-      <input
-        type="search"
-        id="archiveSearchInput"
-        class="archive-search"
-        placeholder="جستجو در تاریخ، عنوان یا توضیحات..."
-        aria-label="جستجو در آرشیو"
-      />
-      <div class="archive-meter" id="archiveMeter">
+      <input type="search" id="archiveSearchInput" class="archive-search" placeholder="جستجو در شماره، روز، تاریخ، پروژه یا فعالیت‌ها..." />
+      <div class="archive-meter">
         <span id="archiveTotalText">۰ گزارش</span>
         <span id="archiveStorageText"></span>
       </div>
@@ -1245,1066 +1027,1124 @@ body.preview-mode .print-report {
   <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-(() => {
-  const DB_NAME = "hamed_report_daily_db";
-  const DB_VERSION = 3;
-  const STORE_NAME = "reports";
-  const ARCHIVE_STORE = "archive";
-  const ARCHIVE_PHOTOS_STORE = "archive_photos";
-  const RECORD_KEY = "current";
+  (() => {
+    const DB_NAME = "mehraban_daily_report_db";
+    const DB_VERSION = 1;
+    const STORE_CURRENT = "current";
+    const STORE_ARCHIVE = "archive";
+    const STORE_PHOTOS = "archive_photos";
 
-  const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
-  const toFaNum = (val) => String(val).replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
+    const FA_DIGITS = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+    const toFa = (v) => String(v ?? "").replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+    const uid = () => `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
-  const getTodayJalali = () => {
-    try {
-      return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(new Date());
-    } catch {
-      return new Date().toLocaleDateString("fa-IR");
-    }
-  };
-
-  const getTodayWeekday = () => {
-    const days = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
-    return days[new Date().getDay()] || "";
-  };
-
-  const autoGrow = (el) => {
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  };
-
-  const uid = () => `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-
-  const createDefaultState = () => ({
-    title: "چک‌لیست روزانه کنترل کارگاه بیمارستان مهرگان",
-    weekday: getTodayWeekday(),
-    date: getTodayJalali(),
-    supervisor: "مهندس حمید زارعی",
-    staff: [
-      { id: "st1", name: "سرپرست کارگاه", status: "" },
-      { id: "st2", name: "مهندس اجرا", status: "" },
-      { id: "st3", name: "مسئول دفتر فنی", status: "" },
-      { id: "st4", name: "کمک اجرا", status: "" },
-      { id: "st5", name: "انباردار", status: "" },
-    ],
-    contractors: [
-      { id: "ct1", name: "تأسیسات برق", count: 0, note: "" },
-      { id: "ct2", name: "تأسیسات مکانیک", count: 0, note: "" },
-      { id: "ct3", name: "کاشی‌کار", count: 0, note: "" },
-      { id: "ct4", name: "کارگران", count: 0, note: "" },
-      { id: "ct5", name: "ایزوگام‌کار", count: 0, note: "" },
-    ],
-    notes: "",
-    photos: [],
-    updatedAt: Date.now(),
-  });
-
-  // IndexedDB helpers
-  let dbPromise = null;
-  const openDB = () => {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME);
-        }
-        if (!db.objectStoreNames.contains(ARCHIVE_STORE)) {
-          db.createObjectStore(ARCHIVE_STORE, { keyPath: "archiveId" });
-        }
-        if (!db.objectStoreNames.contains(ARCHIVE_PHOTOS_STORE)) {
-          db.createObjectStore(ARCHIVE_PHOTOS_STORE, { keyPath: "archiveId" });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-    return dbPromise;
-  };
-
-  const loadState = async () => {
-    try {
-      const db = await openDB();
-      return await new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const req = tx.objectStore(STORE_NAME).get(RECORD_KEY);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      });
-    } catch {
-      return null;
-    }
-  };
-
-  const persistState = async (data) => {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(data, RECORD_KEY);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  };
-
-  // Split lightweight metadata from heavy photo arrays so listing hundreds of reports stays instant
-  const saveToArchive = async (data, existingArchiveId = null) => {
-    const db = await openDB();
-    const archiveId = existingArchiveId || `arch_${Date.now()}`;
-    const photos = Array.isArray(data.photos) ? JSON.parse(JSON.stringify(data.photos)) : [];
-    const staff = Array.isArray(data.staff) ? JSON.parse(JSON.stringify(data.staff)) : [];
-    const contractors = Array.isArray(data.contractors) ? JSON.parse(JSON.stringify(data.contractors)) : [];
-    const meta = {
-      archiveId,
-      title: data.title || "",
-      weekday: data.weekday || "",
-      date: data.date || "",
-      supervisor: data.supervisor || "",
-      notes: data.notes || "",
-      staff,
-      contractors,
-      presentCount: staff.filter((s) => s.status === "present").length,
-      absentCount: staff.filter((s) => s.status === "absent").length,
-      leaveCount: staff.filter((s) => s.status === "leave").length,
-      totalWorkers: contractors.reduce((sum, c) => sum + (Number(c.count) || 0), 0),
-      photosCount: photos.length,
-      updatedAt: Date.now(),
-      archivedAt: existingArchiveId ? data.archivedAt || Date.now() : Date.now(),
+    const getTodayJalali = () => {
+      try {
+        return new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      } catch { return ""; }
     };
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction([ARCHIVE_STORE, ARCHIVE_PHOTOS_STORE], "readwrite");
-      tx.objectStore(ARCHIVE_STORE).put(meta);
-      tx.objectStore(ARCHIVE_PHOTOS_STORE).put({ archiveId, photos });
-      tx.oncomplete = () => resolve(meta);
-      tx.onerror = () => reject(tx.error);
-    });
-  };
-
-  const listArchive = async () => {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(ARCHIVE_STORE, "readonly");
-      const req = tx.objectStore(ARCHIVE_STORE).getAll();
-      req.onsuccess = () => {
-        const items = (req.result || [])
-          .map(({ photos, ...meta }) => ({
-            ...meta,
-            photosCount: meta.photosCount ?? (Array.isArray(photos) ? photos.length : 0),
-            totalWorkers:
-              meta.totalWorkers ??
-              (meta.contractors || []).reduce((sum, c) => sum + (Number(c.count) || 0), 0),
-          }))
-          .sort((a, b) => (b.archivedAt || b.updatedAt || 0) - (a.archivedAt || a.updatedAt || 0));
-        resolve(items);
-      };
-      req.onerror = () => reject(req.error);
-    });
-  };
-
-  const loadArchiveFull = async (archiveId) => {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction([ARCHIVE_STORE, ARCHIVE_PHOTOS_STORE], "readonly");
-      const metaReq = tx.objectStore(ARCHIVE_STORE).get(archiveId);
-      const photoReq = tx.objectStore(ARCHIVE_PHOTOS_STORE).get(archiveId);
-      tx.oncomplete = () => {
-        const meta = metaReq.result;
-        if (!meta) return resolve(null);
-        const photos = photoReq.result?.photos ?? (Array.isArray(meta.photos) ? meta.photos : []);
-        resolve({ ...meta, photos });
-      };
-      tx.onerror = () => reject(tx.error);
-    });
-  };
-
-  const deleteFromArchive = async (archiveId) => {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction([ARCHIVE_STORE, ARCHIVE_PHOTOS_STORE], "readwrite");
-      tx.objectStore(ARCHIVE_STORE).delete(archiveId);
-      tx.objectStore(ARCHIVE_PHOTOS_STORE).delete(archiveId);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  };
-
-  const formatBytesFa = (bytes) => {
-    if (!Number.isFinite(bytes) || bytes <= 0) return "۰ کیلوبایت";
-    if (bytes < 1024 * 1024) return `${toFaNum((bytes / 1024).toFixed(0))} KB`;
-    return `${toFaNum((bytes / (1024 * 1024)).toFixed(1))} MB`;
-  };
-
-  // DOM refs
-  const reportTitleEl = document.getElementById("reportTitle");
-  const reportWeekdayEl = document.getElementById("reportWeekday");
-  const reportDateEl = document.getElementById("reportDate");
-  const supervisorEl = document.getElementById("supervisorName");
-  const staffListEl = document.getElementById("staffList");
-  const contractorListEl = document.getElementById("contractorList");
-  const generalNotesEl = document.getElementById("generalNotes");
-  const photoInputEl = document.getElementById("photoInput");
-  const photoGridEl = document.getElementById("photoGrid");
-  const attendanceCountEl = document.getElementById("attendanceCount");
-  const contractorCountEl = document.getElementById("contractorCount");
-  const photoCountEl = document.getElementById("photoCount");
-  const saveStatusTextEl = document.getElementById("saveStatusText");
-  const statusDotEl = document.querySelector(".status-dot");
-  const printReportEl = document.getElementById("printReport");
-  const previewBarEl = document.getElementById("previewBar");
-  const menuDialog = document.getElementById("menuDialog");
-  const toastEl = document.getElementById("toast");
-
-  let state = createDefaultState();
-  let saveTimer = null;
-  let toastTimer = null;
-
-  const showToast = (msg) => {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
-  };
-
-  const scheduleSave = () => {
-    state.updatedAt = Date.now();
-    statusDotEl.classList.add("saving");
-    saveStatusTextEl.textContent = "در حال ذخیره...";
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(async () => {
+    const getTodayMonth = () => {
       try {
-        await persistState(state);
-        statusDotEl.classList.remove("saving");
-        saveStatusTextEl.textContent = "ذخیره شد";
-      } catch {
-        statusDotEl.classList.remove("saving");
-        saveStatusTextEl.textContent = "خطا در ذخیره";
-      }
-    }, 180);
-  };
+        return new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "long" }).format(new Date());
+      } catch { return ""; }
+    };
+    const getTodayWeekday = () => {
+      const days = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];
+      return days[new Date().getDay()] || "";
+    };
 
-  const escapeHtml = (str) =>
-    String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    const PROGRESS_FIELDS = [
+      { key: "structure", label: "سازه" },
+      { key: "floorTile", label: "کاشی کف" },
+      { key: "wallTile", label: "کاشی دیوار" },
+      { key: "mech", label: "تاسیسات مکانیکی" },
+      { key: "elec", label: "تاسیسات برق" },
+      { key: "ceiling", label: "سقف کاذب" },
+      { key: "fixtures", label: "نصبیات" },
+      { key: "copper", label: "تاسیسات مسی" },
+      { key: "facade", label: "نمای بیرونی" },
+    ];
 
-  const updateBadges = () => {
-    const marked = state.staff.filter((s) => s.status).length;
-    attendanceCountEl.textContent = `${toFaNum(marked)} از ${toFaNum(state.staff.length)}`;
-    const totalWorkers = state.contractors.reduce((sum, c) => sum + (Number(c.count) || 0), 0);
-    contractorCountEl.textContent = `${toFaNum(totalWorkers)} نفر`;
-    photoCountEl.textContent = `${toFaNum(state.photos.length)} عکس`;
-  };
+    const DEFAULT_STAFF = [
+      "مدیر عامل","رئیس کارگاه","معاون کارگاه","سرپرست اجرا","نقشه بردار",
+      "کمک نقشه بردار","سرپرست دفتر فنی","دفتر فنی","حسابدار","کنترل پروژه",
+      "مسئول آزمایش بتن","اداری امور مالی","تدارکات و کارپرداز","مهندس اجرایی","انباردار"
+    ];
 
-  const renderStaff = () => {
-    staffListEl.innerHTML = "";
-    state.staff.forEach((person) => {
-      const row = document.createElement("div");
-      row.className = "staff-row";
+    const DEFAULT_WORKFORCE = [
+      "ناظر","ناظر تاسیسات","ناظر برق","نگهبان روز","نگهبان شب",
+      "کناف کار","تاسیسات مکانیکی","کارگر (روزمزد)","بنا","کانال ساز",
+      "تاسیسات برق","عایق کار","گروه کاشی کار","جوشکار","جدول کار"
+    ];
 
-      const labelWrap = document.createElement("div");
-      labelWrap.className = "row-label-wrap";
+    const DEFAULT_MACHINES = [
+      "سواری","لودر","کامیون","جرثقیل","پمپ بتن",
+      "گریدر","بیل بکهو","لیفتراک","غلتک","آبپاش"
+    ];
 
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "delete-row-btn";
-      delBtn.title = "حذف ردیف";
-      delBtn.textContent = "×";
-      delBtn.addEventListener("click", () => {
-        state.staff = state.staff.filter((s) => s.id !== person.id);
-        renderStaff();
-        updateBadges();
-        scheduleSave();
-      });
+    const emptyBlock = () => {
+      const o = {};
+      PROGRESS_FIELDS.forEach((f) => { o[f.key] = f.key === "structure" ? "100%" : ""; });
+      return o;
+    };
 
-      const nameInput = document.createElement("input");
-      nameInput.type = "text";
-      nameInput.className = "row-name-input";
-      nameInput.value = person.name;
-      nameInput.placeholder = "سمت / نام";
-      nameInput.addEventListener("input", () => {
-        person.name = nameInput.value;
-        scheduleSave();
-      });
-
-      labelWrap.append(delBtn, nameInput);
-
-      const segGroup = document.createElement("div");
-      segGroup.className = "seg-group";
-      const options = [
-        { key: "present", label: "حاضر" },
-        { key: "absent", label: "غایب" },
-        { key: "leave", label: "مرخصی" },
-      ];
-
-      options.forEach((opt) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "seg-btn";
-        btn.dataset.status = opt.key;
-        btn.textContent = opt.label;
-        const isActive = person.status === opt.key;
-        btn.classList.toggle("active", isActive);
-        btn.setAttribute("aria-pressed", String(isActive));
-        btn.addEventListener("click", () => {
-          person.status = person.status === opt.key ? "" : opt.key;
-          Array.from(segGroup.children).forEach((child) => {
-            const active = person.status === child.dataset.status;
-            child.classList.toggle("active", active);
-            child.setAttribute("aria-pressed", String(active));
-          });
-          updateBadges();
-          scheduleSave();
-        });
-        segGroup.appendChild(btn);
-      });
-
-      row.append(labelWrap, segGroup);
-      staffListEl.appendChild(row);
+    const createDefaultState = () => ({
+      meta: {
+        project: "بیمارستان مهربان",
+        employer: "موسسه خیریه آیت الله سیستانی",
+        consultant: "مهندسین مشاور شهر و عمران",
+        contractor: "شرکت ساختمانی سیماب پردیس",
+        reportNo: "",
+        month: getTodayMonth(),
+        weekday: getTodayWeekday(),
+        date: getTodayJalali(),
+        startTime: "8:00",
+        endTime: "17:00",
+        tempMax: "",
+        tempMin: "",
+        weather: "",
+        ground: "",
+        siteManager: "",
+        supervisor: "مهندس حمید زارعی",
+        logo: "",
+      },
+      activities: [{ id: uid(), text: "" }],
+      generalActivities: [],
+      materials: [],
+      progress: { A: emptyBlock(), B: emptyBlock(), basement: emptyBlock() },
+      machinery: DEFAULT_MACHINES.map((name) => ({ id: uid(), name, count: 0, hours: "0:00", note: "", defect: "", noWork: "" })),
+      staff: DEFAULT_STAFF.map((name) => ({ id: uid(), name, count: 0, hours: "0:00" })),
+      workforce: DEFAULT_WORKFORCE.map((name) => ({ id: uid(), name, count: 0, hours: "0:00" })),
+      tests: [],
+      incidents: [],
+      visitors: [],
+      safetyNotes: "",
+      qualityNotes: "",
+      solutions: "",
+      miscNotes: "",
+      photos: [],
+      updatedAt: Date.now(),
     });
-  };
 
-  const renderContractors = () => {
-    contractorListEl.innerHTML = "";
-    state.contractors.forEach((item) => {
-      const row = document.createElement("div");
-      row.className = "contractor-row";
-
-      const top = document.createElement("div");
-      top.className = "contractor-top";
-
-      const labelWrap = document.createElement("div");
-      labelWrap.className = "row-label-wrap";
-
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "delete-row-btn";
-      delBtn.title = "حذف اکیپ";
-      delBtn.textContent = "×";
-      delBtn.addEventListener("click", () => {
-        state.contractors = state.contractors.filter((c) => c.id !== item.id);
-        renderContractors();
-        updateBadges();
-        scheduleSave();
-      });
-
-      const nameInput = document.createElement("input");
-      nameInput.type = "text";
-      nameInput.className = "row-name-input";
-      nameInput.value = item.name;
-      nameInput.placeholder = "نام اکیپ";
-      nameInput.addEventListener("input", () => {
-        item.name = nameInput.value;
-        scheduleSave();
-      });
-
-      labelWrap.append(delBtn, nameInput);
-
-      const stepper = document.createElement("div");
-      stepper.className = "stepper";
-
-      const minusBtn = document.createElement("button");
-      minusBtn.type = "button";
-      minusBtn.className = "stepper-btn";
-      minusBtn.textContent = "−";
-      minusBtn.setAttribute("aria-label", `کم کردن تعداد ${item.name}`);
-
-      const valEl = document.createElement("span");
-      valEl.className = "stepper-val";
-      valEl.textContent = toFaNum(item.count || 0);
-
-      const plusBtn = document.createElement("button");
-      plusBtn.type = "button";
-      plusBtn.className = "stepper-btn";
-      plusBtn.textContent = "+";
-      plusBtn.setAttribute("aria-label", `اضافه کردن تعداد ${item.name}`);
-
-      minusBtn.addEventListener("click", () => {
-        item.count = Math.max(0, (Number(item.count) || 0) - 1);
-        valEl.textContent = toFaNum(item.count);
-        updateBadges();
-        scheduleSave();
-      });
-
-      plusBtn.addEventListener("click", () => {
-        item.count = (Number(item.count) || 0) + 1;
-        valEl.textContent = toFaNum(item.count);
-        updateBadges();
-        scheduleSave();
-      });
-
-      stepper.append(minusBtn, valEl, plusBtn);
-      top.append(labelWrap, stepper);
-
-      const noteInput = document.createElement("textarea");
-      noteInput.rows = 2;
-      noteInput.className = "note-input";
-      noteInput.value = item.note || "";
-      noteInput.placeholder = "موارد موجود / توضیحات کوتاه...";
-      noteInput.addEventListener("input", () => {
-        item.note = noteInput.value;
-        autoGrow(noteInput);
-        scheduleSave();
-      });
-
-      row.append(top, noteInput);
-      contractorListEl.appendChild(row);
-      autoGrow(noteInput);
-    });
-  };
-
-  const renderPhotos = () => {
-    photoGridEl.innerHTML = "";
-    state.photos.forEach((photo) => {
-      const card = document.createElement("div");
-      card.className = "photo-card";
-
-      const img = document.createElement("img");
-      img.src = photo.dataUrl;
-      img.alt = photo.caption || "تصویر گزارش";
-
-      const rmBtn = document.createElement("button");
-      rmBtn.type = "button";
-      rmBtn.className = "photo-remove";
-      rmBtn.setAttribute("aria-label", "حذف تصویر");
-      rmBtn.textContent = "×";
-      rmBtn.addEventListener("click", () => {
-        state.photos = state.photos.filter((p) => p.id !== photo.id);
-        renderPhotos();
-        updateBadges();
-        scheduleSave();
-      });
-
-      const capInput = document.createElement("input");
-      capInput.type = "text";
-      capInput.className = "photo-caption";
-      capInput.value = photo.caption || "";
-      capInput.placeholder = "توضیح عکس...";
-      capInput.addEventListener("input", () => {
-        photo.caption = capInput.value;
-        scheduleSave();
-      });
-
-      card.append(img, rmBtn, capInput);
-      photoGridEl.appendChild(card);
-    });
-  };
-
-  const renderAll = () => {
-    reportTitleEl.value = state.title;
-    reportWeekdayEl.value = state.weekday || getTodayWeekday();
-    reportDateEl.value = state.date;
-    supervisorEl.value = state.supervisor;
-    generalNotesEl.value = state.notes;
-    renderStaff();
-    renderContractors();
-    renderPhotos();
-    updateBadges();
-    autoGrow(generalNotesEl);
-  };
-
-  const compressImage = (file, maxWidth = 1200, quality = 0.78) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const ratio = img.width > maxWidth ? maxWidth / img.width : 1;
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * ratio);
-          canvas.height = Math.round(img.height * ratio);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", quality));
+    // IndexedDB
+    let dbPromise = null;
+    const openDB = () => {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_CURRENT)) db.createObjectStore(STORE_CURRENT);
+          if (!db.objectStoreNames.contains(STORE_ARCHIVE)) db.createObjectStore(STORE_ARCHIVE, { keyPath: "archiveId" });
+          if (!db.objectStoreNames.contains(STORE_PHOTOS)) db.createObjectStore(STORE_PHOTOS, { keyPath: "archiveId" });
         };
-        img.onerror = reject;
-        img.src = reader.result;
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    };
+
+    const loadCurrent = async () => {
+      const db = await openDB();
+      return new Promise((res) => {
+        const tx = db.transaction(STORE_CURRENT, "readonly");
+        const req = tx.objectStore(STORE_CURRENT).get("current");
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      });
+    };
+
+    const saveCurrent = async (data) => {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(STORE_CURRENT, "readwrite");
+        tx.objectStore(STORE_CURRENT).put(data, "current");
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    };
+
+    const saveToArchiveDB = async (data, existingId = null) => {
+      const db = await openDB();
+      const archiveId = existingId || `arch_${Date.now()}`;
+      const photos = JSON.parse(JSON.stringify(data.photos || []));
+      const { photos: _, ...rest } = JSON.parse(JSON.stringify(data));
+      const meta = {
+        ...rest,
+        archiveId,
+        photosCount: photos.length,
+        totalWorkers: (data.staff || []).reduce((s, x) => s + (Number(x.count)||0), 0)
+                    + (data.workforce || []).reduce((s, x) => s + (Number(x.count)||0), 0),
+        activitiesCount: (data.activities || []).filter((a) => a.text && a.text.trim()).length,
+        archivedAt: Date.now(),
       };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
+      return new Promise((res, rej) => {
+        const tx = db.transaction([STORE_ARCHIVE, STORE_PHOTOS], "readwrite");
+        tx.objectStore(STORE_ARCHIVE).put(meta);
+        tx.objectStore(STORE_PHOTOS).put({ archiveId, photos });
+        tx.oncomplete = () => res(meta);
+        tx.onerror = () => rej(tx.error);
+      });
+    };
 
-  const buildPrintReport = () => {
-    const presentCount = state.staff.filter((s) => s.status === "present").length;
-    const absentCount = state.staff.filter((s) => s.status === "absent").length;
-    const leaveCount = state.staff.filter((s) => s.status === "leave").length;
-    const totalWorkers = state.contractors.reduce((sum, c) => sum + (Number(c.count) || 0), 0);
+    const listArchiveDB = async () => {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(STORE_ARCHIVE, "readonly");
+        const req = tx.objectStore(STORE_ARCHIVE).getAll();
+        req.onsuccess = () => res((req.result || []).sort((a,b) => (b.archivedAt||0) - (a.archivedAt||0)));
+        req.onerror = () => rej(req.error);
+      });
+    };
 
-    const staffRows = state.staff
-      .map(
-        (s) => `
-        <tr>
-          <td>${escapeHtml(s.name)}</td>
-          <td class="col-center">${s.status === "present" ? "✓" : ""}</td>
-          <td class="col-center">${s.status === "absent" ? "✓" : ""}</td>
-          <td class="col-center">${s.status === "leave" ? "✓" : ""}</td>
-        </tr>`
-      )
-      .join("");
-
-    const contractorRows = state.contractors
-      .map(
-        (c) => `
-        <tr>
-          <td>${escapeHtml(c.name)}</td>
-          <td class="col-center">${c.count ? toFaNum(c.count) : "—"}</td>
-          <td style="white-space: pre-wrap;">${escapeHtml(c.note || "")}</td>
-        </tr>`
-      )
-      .join("");
-
-    const totalRow = `
-      <tr class="rp-total-row">
-        <td>جمع کل نفرات پیمانکاران</td>
-        <td class="col-center">${toFaNum(totalWorkers)}</td>
-        <td></td>
-      </tr>`;
-
-    const notesHtml = state.notes.trim()
-      ? `<div class="rp-section">
-          <h3>۳- توضیحات و نکات</h3>
-          <div class="rp-notes-box">${escapeHtml(state.notes)}</div>
-        </div>`
-      : "";
-
-    const photosHtml = state.photos.length
-      ? `<div class="rp-section${state.photos.length > 4 ? " rp-section-flow" : ""}">
-          <h3>${state.notes.trim() ? "۴" : "۳"}- تصاویر گزارش</h3>
-          <div class="rp-photos">
-            ${state.photos
-              .map(
-                (p) => `
-              <figure class="rp-photo-item">
-                <img src="${p.dataUrl}" alt="${escapeHtml(p.caption || "تصویر گزارش")}" />
-                ${p.caption ? `<figcaption class="rp-photo-cap">${escapeHtml(p.caption)}</figcaption>` : ""}
-              </figure>`
-              )
-              .join("")}
-          </div>
-        </div>`
-      : "";
-
-    const fullDateLabel = [state.weekday, state.date].filter(Boolean).join(" ");
-
-    printReportEl.innerHTML = `
-      <header class="rp-header">
-        <h1 class="rp-title">${escapeHtml(state.title)}</h1>
-        <div class="rp-meta">
-          <span><strong>تاریخ:</strong> ${escapeHtml(fullDateLabel)}</span>
-          <span><strong>سرپرست نظارت:</strong> ${escapeHtml(state.supervisor)}</span>
-        </div>
-      </header>
-
-      <div class="rp-section">
-        <h3>۱- حضور عوامل اجرایی</h3>
-        <table class="rp-table">
-          <thead>
-            <tr>
-              <th>سمت</th>
-              <th class="col-center">حاضر</th>
-              <th class="col-center">غایب</th>
-              <th class="col-center">مرخصی</th>
-            </tr>
-          </thead>
-          <tbody>${staffRows}</tbody>
-        </table>
-        <div class="rp-summary">حاضر: ${toFaNum(presentCount)} &nbsp;|&nbsp; غایب: ${toFaNum(absentCount)} &nbsp;|&nbsp; مرخصی: ${toFaNum(leaveCount)}</div>
-      </div>
-
-      <div class="rp-section">
-        <h3>۲- اکیپ پیمانکاران</h3>
-        <table class="rp-table">
-          <thead>
-            <tr>
-              <th style="width: 32%;">اکیپ</th>
-              <th class="col-center">تعداد</th>
-              <th>موارد موجود / توضیحات</th>
-            </tr>
-          </thead>
-          <tbody>${contractorRows}${totalRow}</tbody>
-        </table>
-      </div>
-
-      ${notesHtml}
-      ${photosHtml}
-
-      <div class="rp-sign">
-        <div class="rp-sign-box">
-          <div>${escapeHtml(state.supervisor)}</div>
-          <div class="rp-sign-line">امضا سرپرست نظارت</div>
-        </div>
-      </div>
-    `;
-  };
-
-  // Event bindings
-  reportTitleEl.addEventListener("input", () => {
-    state.title = reportTitleEl.value;
-    scheduleSave();
-  });
-  reportWeekdayEl.addEventListener("change", () => {
-    state.weekday = reportWeekdayEl.value;
-    scheduleSave();
-  });
-  reportDateEl.addEventListener("input", () => {
-    state.date = reportDateEl.value;
-    scheduleSave();
-  });
-  supervisorEl.addEventListener("input", () => {
-    state.supervisor = supervisorEl.value;
-    scheduleSave();
-  });
-  generalNotesEl.addEventListener("input", () => {
-    state.notes = generalNotesEl.value;
-    autoGrow(generalNotesEl);
-    scheduleSave();
-  });
-
-  document.getElementById("addStaffBtn").addEventListener("click", () => {
-    state.staff.push({ id: uid(), name: "", status: "" });
-    renderStaff();
-    updateBadges();
-    scheduleSave();
-    const lastInput = staffListEl.querySelector(".staff-row:last-child .row-name-input");
-    if (lastInput) lastInput.focus();
-  });
-
-  document.getElementById("addContractorBtn").addEventListener("click", () => {
-    state.contractors.push({ id: uid(), name: "", count: 0, note: "" });
-    renderContractors();
-    updateBadges();
-    scheduleSave();
-    const lastInput = contractorListEl.querySelector(".contractor-row:last-child .row-name-input");
-    if (lastInput) lastInput.focus();
-  });
-
-  photoInputEl.addEventListener("change", async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
-    showToast("در حال آماده‌سازی تصویر...");
-    for (const file of files) {
-      try {
-        const dataUrl = await compressImage(file);
-        state.photos.push({ id: uid(), dataUrl, caption: "" });
-      } catch {
-        showToast("خطا در خواندن یکی از تصاویر");
-      }
-    }
-    photoInputEl.value = "";
-    renderPhotos();
-    updateBadges();
-    scheduleSave();
-  });
-
-  document.getElementById("previewBtn").addEventListener("click", () => {
-    buildPrintReport();
-    document.body.classList.add("preview-mode");
-    previewBarEl.hidden = false;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  document.getElementById("closePreviewBtn").addEventListener("click", () => {
-    document.body.classList.remove("preview-mode");
-    previewBarEl.hidden = true;
-  });
-
-  const triggerPrint = () => {
-    buildPrintReport();
-    window.print();
-  };
-
-  document.getElementById("printBtn").addEventListener("click", triggerPrint);
-  document.getElementById("previewPrintBtn").addEventListener("click", triggerPrint);
-
-  // Menu dialog
-  document.getElementById("openMenuBtn").addEventListener("click", () => menuDialog.showModal());
-  document.getElementById("closeMenuBtn").addEventListener("click", () => menuDialog.close());
-  menuDialog.addEventListener("click", (e) => {
-    if (e.target === menuDialog) menuDialog.close();
-  });
-
-  document.getElementById("newReportBtn").addEventListener("click", () => {
-    state.weekday = getTodayWeekday();
-    state.date = getTodayJalali();
-    state.staff = state.staff.map((s) => ({ ...s, status: "" }));
-    state.contractors = state.contractors.map((c) => ({ ...c, count: 0, note: "" }));
-    state.notes = "";
-    state.photos = [];
-    renderAll();
-    scheduleSave();
-    menuDialog.close();
-    showToast("فرم برای گزارش جدید آماده شد");
-  });
-
-  document.getElementById("exportBackupBtn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `report-backup-${Date.now()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    menuDialog.close();
-    showToast("فایل پشتیبان دانلود شد");
-  });
-
-  document.getElementById("importBackupInput").addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const parsed = JSON.parse(await file.text());
-      if (!parsed || !Array.isArray(parsed.staff) || !Array.isArray(parsed.contractors)) {
-        throw new Error("Invalid format");
-      }
-      state = {
-        ...createDefaultState(),
-        ...parsed,
-        photos: Array.isArray(parsed.photos) ? parsed.photos : [],
-      };
-      renderAll();
-      await persistState(state);
-      menuDialog.close();
-      showToast("پشتیبان با موفقیت بازیابی شد");
-    } catch {
-      showToast("فایل پشتیبان معتبر نیست");
-    } finally {
-      e.target.value = "";
-    }
-  });
-
-  const resetAllBtn = document.getElementById("resetAllBtn");
-  const resetAllDefaultLabel = resetAllBtn.textContent;
-  let resetArmed = false;
-  let resetArmTimer = null;
-
-  const disarmReset = () => {
-    resetArmed = false;
-    clearTimeout(resetArmTimer);
-    resetAllBtn.textContent = resetAllDefaultLabel;
-    resetAllBtn.style.fontWeight = "";
-  };
-
-  menuDialog.addEventListener("close", disarmReset);
-
-  resetAllBtn.addEventListener("click", async () => {
-    if (!resetArmed) {
-      resetArmed = true;
-      resetAllBtn.textContent = "مطمئنید؟ برای بازنشانی دوباره بزنید";
-      resetAllBtn.style.fontWeight = "700";
-      clearTimeout(resetArmTimer);
-      resetArmTimer = setTimeout(disarmReset, 4000);
-      return;
-    }
-    disarmReset();
-    clearTimeout(saveTimer);
-    state = createDefaultState();
-    renderAll();
-    try {
-      await persistState(state);
-      statusDotEl.classList.remove("saving");
-      saveStatusTextEl.textContent = "ذخیره شد";
-    } catch {}
-    menuDialog.close();
-    showToast("بازنشانی انجام شد");
-  });
-
-  // Archive dialog (scalable metadata list + search + storage meter + direct PDF)
-  const archiveDialog = document.getElementById("archiveDialog");
-  const archiveListEl = document.getElementById("archiveList");
-  const archiveSearchEl = document.getElementById("archiveSearchInput");
-  const archiveTotalTextEl = document.getElementById("archiveTotalText");
-  const archiveStorageTextEl = document.getElementById("archiveStorageText");
-  const archiveCountBadgeEl = document.getElementById("archiveCountBadge");
-  let archiveCache = [];
-  let archiveLimit = 30;
-  let activeArchiveId = null;
-
-  const updateArchiveBadge = async () => {
-    try {
-      const items = await listArchive();
-      archiveCache = items;
-      archiveCountBadgeEl.textContent = toFaNum(items.length);
-    } catch {
-      archiveCountBadgeEl.textContent = "۰";
-    }
-  };
-
-  const updateStorageMeter = async (shownCount, totalCount) => {
-    archiveTotalTextEl.textContent =
-      shownCount === totalCount
-        ? `${toFaNum(totalCount)} گزارش`
-        : `${toFaNum(shownCount)} از ${toFaNum(totalCount)} گزارش`;
-    if (navigator.storage?.estimate) {
-      try {
-        const est = await navigator.storage.estimate();
-        if (est && typeof est.usage === "number") {
-          archiveStorageTextEl.textContent = `حافظه: ${formatBytesFa(est.usage)}`;
-          return;
-        }
-      } catch {}
-    }
-    archiveStorageTextEl.textContent = "";
-  };
-
-  const buildPrintReportFromData = (data) => {
-    const backup = state;
-    state = data;
-    buildPrintReport();
-    state = backup;
-  };
-
-  const drawArchiveItems = () => {
-    const q = (archiveSearchEl.value || "").trim().toLowerCase();
-    const filtered = q
-      ? archiveCache.filter((item) =>
-          [item.weekday, item.date, item.title, item.supervisor, item.notes]
-            .filter(Boolean)
-            .some((txt) => String(txt).toLowerCase().includes(q))
-        )
-      : archiveCache;
-
-    updateStorageMeter(filtered.length, archiveCache.length);
-    archiveListEl.innerHTML = "";
-
-    if (!filtered.length) {
-      archiveListEl.innerHTML = `<div class="empty-state">${
-        archiveCache.length ? "موردی با این جستجو پیدا نشد." : "هنوز گزارشی در آرشیو ذخیره نشده است."
-      }</div>`;
-      return;
-    }
-
-    const slice = filtered.slice(0, archiveLimit);
-    slice.forEach((item) => {
-      const row = document.createElement("div");
-      row.className = "archive-item";
-
-      const top = document.createElement("div");
-      top.className = "archive-item-top";
-
-      const meta = document.createElement("div");
-      meta.className = "archive-meta";
-      const isActive = activeArchiveId && activeArchiveId === item.archiveId;
-      meta.innerHTML = `
-        <div class="archive-date">${escapeHtml([item.weekday, item.date].filter(Boolean).join(" ") || "بدون تاریخ")}${isActive ? " · فعلی" : ""}</div>
-        <div class="archive-sub">${escapeHtml(item.title || "")}</div>
-        <div class="archive-sub">${toFaNum(item.totalWorkers || 0)} نفر پیمانکار · ${toFaNum(item.photosCount || 0)} عکس</div>
-      `;
-
-      const actions = document.createElement("div");
-      actions.className = "archive-actions";
-
-      const openBtn = document.createElement("button");
-      openBtn.type = "button";
-      openBtn.className = "mini-btn";
-      openBtn.textContent = "باز کردن";
-      openBtn.addEventListener("click", async () => {
-        const full = await loadArchiveFull(item.archiveId);
-        if (!full) {
-          showToast("گزارش پیدا نشد");
-          return;
-        }
-        const { archiveId, archivedAt, presentCount, absentCount, leaveCount, totalWorkers, photosCount, ...reportData } = full;
-        activeArchiveId = archiveId;
-        state = {
-          ...createDefaultState(),
-          ...reportData,
-          photos: Array.isArray(reportData.photos) ? reportData.photos : [],
+    const loadArchiveFullDB = async (archiveId) => {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction([STORE_ARCHIVE, STORE_PHOTOS], "readonly");
+        const mReq = tx.objectStore(STORE_ARCHIVE).get(archiveId);
+        const pReq = tx.objectStore(STORE_PHOTOS).get(archiveId);
+        tx.oncomplete = () => {
+          if (!mReq.result) return res(null);
+          res({ ...mReq.result, photos: pReq.result?.photos || [] });
         };
-        renderAll();
+        tx.onerror = () => rej(tx.error);
+      });
+    };
+
+    const deleteArchiveDB = async (archiveId) => {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction([STORE_ARCHIVE, STORE_PHOTOS], "readwrite");
+        tx.objectStore(STORE_ARCHIVE).delete(archiveId);
+        tx.objectStore(STORE_PHOTOS).delete(archiveId);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    };
+
+    // Helpers
+    let state = createDefaultState();
+    let activeBlock = "A";
+    let activeArchiveId = null;
+    let saveTimer = null;
+    let toastTimer = null;
+    let archiveCache = [];
+    let archiveLimit = 30;
+
+    const statusDot = document.getElementById("statusDot");
+    const saveStatusText = document.getElementById("saveStatusText");
+    const toastEl = document.getElementById("toast");
+
+    const showToast = (msg) => {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    };
+
+    const autoGrow = (el) => {
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    };
+
+    const scheduleSave = () => {
+      state.updatedAt = Date.now();
+      statusDot.classList.add("saving");
+      saveStatusText.textContent = "در حال ذخیره...";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
         try {
-          await persistState(state);
-        } catch {}
-        archiveDialog.close();
-        showToast("گزارش از آرشیو باز شد");
-      });
-
-      const pdfBtn = document.createElement("button");
-      pdfBtn.type = "button";
-      pdfBtn.className = "mini-btn";
-      pdfBtn.textContent = "PDF";
-      pdfBtn.addEventListener("click", async () => {
-        const full = await loadArchiveFull(item.archiveId);
-        if (!full) {
-          showToast("گزارش پیدا نشد");
-          return;
+          await saveCurrent(state);
+          statusDot.classList.remove("saving");
+          saveStatusText.textContent = "ذخیره شد";
+        } catch {
+          statusDot.classList.remove("saving");
+          saveStatusText.textContent = "حالت پیش‌نمایش";
         }
-        archiveDialog.close();
-        buildPrintReportFromData({
-          ...createDefaultState(),
-          ...full,
-          photos: Array.isArray(full.photos) ? full.photos : [],
-        });
-        document.body.classList.add("preview-mode");
-        previewBarEl.hidden = false;
+      }, 200);
+    };
+
+    const formatBytes = (b) => {
+      if (!Number.isFinite(b) || b <= 0) return "۰ KB";
+      return b < 1048576 ? `${toFa((b/1024).toFixed(0))} KB` : `${toFa((b/1048576).toFixed(1))} MB`;
+    };
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === btn.dataset.tab));
         window.scrollTo({ top: 0, behavior: "smooth" });
+        // Re-measure visible auto-grow textareas
+        document.querySelectorAll(".tab-panel.active textarea").forEach(autoGrow);
       });
-
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "mini-btn mini-btn-danger";
-      delBtn.textContent = "حذف";
-      let delArmed = false;
-      let delTimer = null;
-      delBtn.addEventListener("click", async () => {
-        if (!delArmed) {
-          delArmed = true;
-          delBtn.textContent = "تأیید حذف";
-          clearTimeout(delTimer);
-          delTimer = setTimeout(() => {
-            delArmed = false;
-            delBtn.textContent = "حذف";
-          }, 3500);
-          return;
-        }
-        clearTimeout(delTimer);
-        await deleteFromArchive(item.archiveId);
-        if (activeArchiveId === item.archiveId) activeArchiveId = null;
-        archiveCache = archiveCache.filter((x) => x.archiveId !== item.archiveId);
-        archiveCountBadgeEl.textContent = toFaNum(archiveCache.length);
-        drawArchiveItems();
-        showToast("از آرشیو حذف شد");
-      });
-
-      actions.append(openBtn, pdfBtn, delBtn);
-      top.append(meta);
-      row.append(top, actions);
-      archiveListEl.appendChild(row);
     });
 
-    if (filtered.length > archiveLimit) {
-      const moreBtn = document.createElement("button");
-      moreBtn.type = "button";
-      moreBtn.className = "archive-load-more";
-      moreBtn.textContent = `نمایش ${toFaNum(filtered.length - archiveLimit)} گزارش قدیمی‌تر`;
-      moreBtn.addEventListener("click", () => {
-        archiveLimit += 30;
-        drawArchiveItems();
+    // Badges
+    const updateBadges = () => {
+      const actCount = state.activities.filter((a) => a.text.trim()).length;
+      const staffSum = state.staff.reduce((s,x) => s + (Number(x.count)||0), 0);
+      const wfSum = state.workforce.reduce((s,x) => s + (Number(x.count)||0), 0);
+      const machSum = state.machinery.reduce((s,x) => s + (Number(x.count)||0), 0);
+      const matCount = state.materials.length;
+      const phCount = state.photos.length;
+
+      document.getElementById("badgeActivities").textContent = toFa(actCount);
+      document.getElementById("activitiesCount").textContent = `${toFa(actCount)} مورد`;
+      document.getElementById("badgePersonnel").textContent = toFa(staffSum + wfSum);
+      document.getElementById("staffTotalBadge").textContent = `${toFa(staffSum)} نفر`;
+      document.getElementById("workforceTotalBadge").textContent = `${toFa(wfSum)} نفر`;
+      document.getElementById("badgeMachinery").textContent = toFa(machSum);
+      document.getElementById("machineryTotalBadge").textContent = `${toFa(machSum)} دستگاه`;
+      document.getElementById("badgeMaterials").textContent = toFa(matCount);
+      document.getElementById("materialsCount").textContent = `${toFa(matCount)} مورد`;
+      document.getElementById("badgePhotos").textContent = toFa(phCount);
+      document.getElementById("photosCount").textContent = `${toFa(phCount)} عکس`;
+    };
+
+    // Bind static meta inputs & textareas
+    document.querySelectorAll("[data-meta]").forEach((el) => {
+      const key = el.dataset.meta;
+      el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
+        state.meta[key] = el.value;
+        scheduleSave();
       });
-      archiveListEl.appendChild(moreBtn);
-    }
-  };
-
-  const renderArchive = async () => {
-    archiveListEl.innerHTML = `<div class="empty-state">در حال بارگذاری...</div>`;
-    try {
-      archiveCache = await listArchive();
-      archiveCountBadgeEl.textContent = toFaNum(archiveCache.length);
-      archiveLimit = 30;
-      drawArchiveItems();
-    } catch {
-      archiveListEl.innerHTML = `<div class="empty-state">دسترسی به آرشیو در این حالت فعال نیست.</div>`;
-    }
-  };
-
-  const saveCurrentReportToArchive = async () => {
-    try {
-      const savedMeta = await saveToArchive(state, activeArchiveId);
-      activeArchiveId = savedMeta.archiveId;
-      await updateArchiveBadge();
-      showToast("در آرشیو ذخیره شد");
-      if (archiveDialog.open) renderArchive();
-    } catch {
-      showToast("ذخیره در آرشیو انجام نشد");
-    }
-  };
-
-  const openArchiveModal = () => {
-    archiveDialog.showModal();
-    renderArchive();
-  };
-
-  archiveSearchEl.addEventListener("input", () => {
-    archiveLimit = 30;
-    drawArchiveItems();
-  });
-
-  document.getElementById("headerArchiveBtn").addEventListener("click", openArchiveModal);
-  document.getElementById("saveArchiveBtn").addEventListener("click", async () => {
-    await saveCurrentReportToArchive();
-    menuDialog.close();
-  });
-  document.getElementById("archiveSaveNowBtn").addEventListener("click", saveCurrentReportToArchive);
-  document.getElementById("archiveNewReportBtn").addEventListener("click", () => {
-    activeArchiveId = null;
-    state.weekday = getTodayWeekday();
-    state.date = getTodayJalali();
-    state.staff = state.staff.map((s) => ({ ...s, status: "" }));
-    state.contractors = state.contractors.map((c) => ({ ...c, count: 0, note: "" }));
-    state.notes = "";
-    state.photos = [];
-    renderAll();
-    scheduleSave();
-    archiveDialog.close();
-    showToast("فرم برای گزارش جدید آماده شد");
-  });
-
-  document.getElementById("openArchiveBtn").addEventListener("click", () => {
-    menuDialog.close();
-    openArchiveModal();
-  });
-
-  document.getElementById("closeArchiveBtn").addEventListener("click", () => archiveDialog.close());
-  archiveDialog.addEventListener("click", (e) => {
-    if (e.target === archiveDialog) archiveDialog.close();
-  });
-
-  // Load archive count silently in background
-  setTimeout(updateArchiveBadge, 300);
-
-  // Register Service Worker safely (only on HTTPS / localhost)
-  if (
-    "serviceWorker" in navigator &&
-    (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")
-  ) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
-  }
 
-  // Init: render defaults immediately so lists always appear even if IndexedDB is blocked/slow
-  renderAll();
+    document.querySelectorAll("[data-text]").forEach((el) => {
+      const key = el.dataset.text;
+      el.addEventListener("input", () => {
+        state[key] = el.value;
+        autoGrow(el);
+        scheduleSave();
+      });
+    });
 
-  (async () => {
-    if (navigator.storage?.persist) {
-      navigator.storage.persist().catch(() => {});
-    }
-    try {
-      const saved = await Promise.race([
-        loadState(),
-        new Promise((resolve) => setTimeout(() => resolve("__TIMEOUT__"), 1200)),
-      ]);
-      if (saved === "__TIMEOUT__") {
-        saveStatusTextEl.textContent = "حالت پیش‌نمایش";
+    // Renderers
+    const renderMeta = () => {
+      document.querySelectorAll("[data-meta]").forEach((el) => {
+        el.value = state.meta[el.dataset.meta] ?? "";
+      });
+      document.querySelectorAll("[data-text]").forEach((el) => {
+        el.value = state[el.dataset.text] ?? "";
+        autoGrow(el);
+      });
+      const lp = document.getElementById("logoPreview");
+      const rm = document.getElementById("removeLogoBtn");
+      if (state.meta.logo) {
+        lp.src = state.meta.logo; lp.hidden = false; rm.hidden = false;
+      } else {
+        lp.hidden = true; rm.hidden = true;
+      }
+    };
+
+    const renderActivities = () => {
+      const list = document.getElementById("activitiesList");
+      list.innerHTML = "";
+      state.activities.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "sub-card";
+        const head = document.createElement("div");
+        head.className = "sub-card-head";
+        head.innerHTML = `<span class="row-index">${toFa(idx + 1)}</span>`;
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "del-btn"; del.textContent = "×";
+        del.onclick = () => {
+          state.activities = state.activities.filter((a) => a.id !== item.id);
+          if (!state.activities.length) state.activities.push({ id: uid(), text: "" });
+          renderActivities(); updateBadges(); scheduleSave();
+        };
+        head.appendChild(del);
+        const ta = document.createElement("textarea");
+        ta.className = "text-box"; ta.rows = 1; ta.placeholder = "شرح فعالیت انجام شده...";
+        ta.value = item.text || "";
+        ta.addEventListener("input", () => { item.text = ta.value; autoGrow(ta); updateBadges(); scheduleSave(); });
+        card.append(head, ta);
+        list.appendChild(card);
+        autoGrow(ta);
+      });
+    };
+
+    const renderGeneralActivities = () => {
+      const list = document.getElementById("generalActivitiesList");
+      list.innerHTML = "";
+      if (!state.generalActivities.length) {
+        list.innerHTML = `<div class="empty-state" style="padding:10px;">موردی ثبت نشده است.</div>`;
         return;
       }
-      if (saved) {
-        const defaults = createDefaultState();
-        state = {
-          ...defaults,
-          ...saved,
-          staff: Array.isArray(saved.staff) && saved.staff.length ? saved.staff : defaults.staff,
-          contractors:
-            Array.isArray(saved.contractors) && saved.contractors.length
-              ? saved.contractors
-              : defaults.contractors,
-          photos: Array.isArray(saved.photos) ? saved.photos : [],
+      state.generalActivities.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "sub-card";
+        card.innerHTML = `<div class="sub-card-head"><span class="row-index">${toFa(idx+1)}</span></div>`;
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "del-btn"; del.textContent = "×";
+        del.onclick = () => {
+          state.generalActivities = state.generalActivities.filter((x) => x.id !== item.id);
+          renderGeneralActivities(); scheduleSave();
         };
-        saveStatusTextEl.textContent = "بازیابی از حافظه";
-        renderAll();
-      }
-    } catch {
-      saveStatusTextEl.textContent = "حالت پیش‌نمایش";
-    }
-  })();
-})();
+        card.firstChild.appendChild(del);
+        const grid = document.createElement("div");
+        grid.className = "grid-2";
+        const fields = [
+          ["desc","شرح عملیات",true], ["amount","میزان فعالیت",false], ["share","سهم فعالیت",false],
+          ["unit","واحد",false], ["location","موقعیت انجام عملیات",true],
+          ["dailyVol","حجم روزانه",false], ["doneSoFar","انجام شده تاکنون",false], ["percent","درصد پیشرفت واقعی",false]
+        ];
+        fields.forEach(([k, label, full]) => {
+          const l = document.createElement("label");
+          l.className = `field${full ? " grid-full" : ""}`;
+          l.innerHTML = `<span class="field-label">${label}</span>`;
+          const inp = document.createElement("input");
+          inp.type = "text"; inp.className = "field-input"; inp.value = item[k] || "";
+          inp.oninput = () => { item[k] = inp.value; scheduleSave(); };
+          l.appendChild(inp); grid.appendChild(l);
+        });
+        card.appendChild(grid);
+        list.appendChild(card);
+      });
+    };
 
-</script>
+    const renderPersonnelList = (listId, key) => {
+      const container = document.getElementById(listId);
+      container.innerHTML = "";
+      state[key].forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "compact-row";
+        const wrap = document.createElement("div");
+        wrap.className = "compact-name-wrap";
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "del-btn"; del.style.width = "22px"; del.textContent = "×";
+        del.onclick = () => {
+          state[key] = state[key].filter((x) => x.id !== p.id);
+          renderPersonnelList(listId, key); updateBadges(); scheduleSave();
+        };
+        const name = document.createElement("input");
+        name.type = "text"; name.className = "compact-name"; name.value = p.name;
+        name.oninput = () => { p.name = name.value; scheduleSave(); };
+        wrap.append(del, name);
+
+        const st = document.createElement("div");
+        st.className = "stepper";
+        const mn = document.createElement("button"); mn.type = "button"; mn.className = "stepper-btn"; mn.textContent = "−";
+        const vl = document.createElement("span"); vl.className = "stepper-val"; vl.textContent = toFa(p.count || 0);
+        const pl = document.createElement("button"); pl.type = "button"; pl.className = "stepper-btn"; pl.textContent = "+";
+        mn.onclick = () => { p.count = Math.max(0, (Number(p.count)||0) - 1); vl.textContent = toFa(p.count); updateBadges(); scheduleSave(); };
+        pl.onclick = () => { p.count = (Number(p.count)||0) + 1; vl.textContent = toFa(p.count); updateBadges(); scheduleSave(); };
+        st.append(mn, vl, pl);
+
+        const hr = document.createElement("input");
+        hr.type = "text"; hr.className = "hour-input"; hr.value = p.hours || "0:00"; hr.placeholder = "8:00";
+        hr.oninput = () => { p.hours = hr.value; scheduleSave(); };
+
+        row.append(wrap, st, hr);
+        container.appendChild(row);
+      });
+    };
+
+    const renderMachinery = () => {
+      const list = document.getElementById("machineryList");
+      list.innerHTML = "";
+      state.machinery.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "sub-card";
+        const head = document.createElement("div");
+        head.className = "sub-card-head";
+        const nw = document.createElement("div"); nw.className = "compact-name-wrap"; nw.style.flex = "1";
+        const del = document.createElement("button"); del.type = "button"; del.className = "del-btn"; del.style.width = "22px"; del.textContent = "×";
+        del.onclick = () => {
+          state.machinery = state.machinery.filter((x) => x.id !== m.id);
+          renderMachinery(); updateBadges(); scheduleSave();
+        };
+        const name = document.createElement("input"); name.type = "text"; name.className = "compact-name"; name.style.fontWeight = "600"; name.value = m.name;
+        name.oninput = () => { m.name = name.value; scheduleSave(); };
+        nw.append(del, name);
+
+        const st = document.createElement("div"); st.className = "stepper";
+        const mn = document.createElement("button"); mn.type = "button"; mn.className = "stepper-btn"; mn.textContent = "−";
+        const vl = document.createElement("span"); vl.className = "stepper-val"; vl.textContent = toFa(m.count || 0);
+        const pl = document.createElement("button"); pl.type = "button"; pl.className = "stepper-btn"; pl.textContent = "+";
+        mn.onclick = () => { m.count = Math.max(0, (Number(m.count)||0) - 1); vl.textContent = toFa(m.count); updateBadges(); scheduleSave(); };
+        pl.onclick = () => { m.count = (Number(m.count)||0) + 1; vl.textContent = toFa(m.count); updateBadges(); scheduleSave(); };
+        st.append(mn, vl, pl);
+        head.append(nw, st);
+
+        const grid = document.createElement("div"); grid.className = "grid-3";
+        [["hours","ساعت فعالیت",true],["defect","نقص فنی",false],["noWork","نبود کار",false]].forEach(([k, lbl, ltr]) => {
+          const l = document.createElement("label"); l.className = "field";
+          l.style.background = "var(--surface)";
+          l.innerHTML = `<span class="field-label">${lbl}</span>`;
+          const inp = document.createElement("input"); inp.type = "text"; inp.className = "field-input";
+          if (ltr) inp.dir = "ltr";
+          inp.value = m[k] || "";
+          inp.oninput = () => { m[k] = inp.value; scheduleSave(); };
+          l.appendChild(inp); grid.appendChild(l);
+        });
+
+        const note = document.createElement("textarea"); note.className = "text-box"; note.rows = 1;
+        note.style.background = "var(--surface)"; note.placeholder = "توضیحات..."; note.value = m.note || "";
+        note.oninput = () => { m.note = note.value; autoGrow(note); scheduleSave(); };
+
+        card.append(head, grid, note);
+        list.appendChild(card);
+        autoGrow(note);
+      });
+    };
+
+    const renderMaterials = () => {
+      const list = document.getElementById("materialsList");
+      list.innerHTML = "";
+      if (!state.materials.length) {
+        list.innerHTML = `<div class="empty-state" style="padding:10px;">موردی ثبت نشده است.</div>`;
+        return;
+      }
+      state.materials.forEach((m, idx) => {
+        const card = document.createElement("div"); card.className = "sub-card";
+        const head = document.createElement("div"); head.className = "sub-card-head";
+        head.innerHTML = `<span class="row-index">${toFa(idx+1)}</span>`;
+        const del = document.createElement("button"); del.type = "button"; del.className = "del-btn"; del.textContent = "×";
+        del.onclick = () => { state.materials = state.materials.filter((x) => x.id !== m.id); renderMaterials(); updateBadges(); scheduleSave(); };
+        head.appendChild(del);
+
+        const grid = document.createElement("div"); grid.className = "grid-2";
+        [["desc","شرح",true],["unit","واحد",false],["incoming","ورودی امروز",false],["used","مصرفی",false]].forEach(([k, lbl, full]) => {
+          const l = document.createElement("label"); l.className = `field${full ? " grid-full" : ""}`;
+          l.style.background = "var(--surface)";
+          l.innerHTML = `<span class="field-label">${lbl}</span>`;
+          const inp = document.createElement("input"); inp.type = "text"; inp.className = "field-input"; inp.value = m[k] || "";
+          inp.oninput = () => { m[k] = inp.value; scheduleSave(); };
+          l.appendChild(inp); grid.appendChild(l);
+        });
+
+        const note = document.createElement("textarea"); note.className = "text-box"; note.rows = 1;
+        note.style.background = "var(--surface)"; note.placeholder = "توضیحات..."; note.value = m.note || "";
+        note.oninput = () => { m.note = note.value; autoGrow(note); scheduleSave(); };
+        card.append(head, grid, note);
+        list.appendChild(card);
+        autoGrow(note);
+      });
+    };
+
+    const renderBlockProgress = () => {
+      const grid = document.getElementById("blockProgressGrid");
+      grid.innerHTML = "";
+      const data = state.progress[activeBlock] || (state.progress[activeBlock] = emptyBlock());
+      PROGRESS_FIELDS.forEach((f) => {
+        const l = document.createElement("label"); l.className = "field";
+        l.innerHTML = `<span class="field-label">${f.label}</span>`;
+        const inp = document.createElement("input"); inp.type = "text"; inp.className = "field-input";
+        inp.dir = "ltr"; inp.placeholder = "۰٪"; inp.value = data[f.key] || "";
+        inp.oninput = () => { data[f.key] = inp.value; scheduleSave(); };
+        l.appendChild(inp); grid.appendChild(l);
+      });
+    };
+
+    const renderSimpleCards = (listId, key, fields) => {
+      const list = document.getElementById(listId);
+      list.innerHTML = "";
+      if (!state[key].length) {
+        list.innerHTML = `<div class="empty-state" style="padding:10px;">موردی ثبت نشده است.</div>`;
+        return;
+      }
+      state[key].forEach((item, idx) => {
+        const card = document.createElement("div"); card.className = "sub-card";
+        const head = document.createElement("div"); head.className = "sub-card-head";
+        head.innerHTML = `<span class="row-index">${toFa(idx+1)}</span>`;
+        const del = document.createElement("button"); del.type = "button"; del.className = "del-btn"; del.textContent = "×";
+        del.onclick = () => { state[key] = state[key].filter((x) => x.id !== item.id); renderSimpleCards(listId, key, fields); scheduleSave(); };
+        head.appendChild(del);
+        const grid = document.createElement("div"); grid.className = "grid-2";
+        fields.forEach(([k, lbl, full]) => {
+          const l = document.createElement("label"); l.className = `field${full ? " grid-full" : ""}`;
+          l.style.background = "var(--surface)";
+          l.innerHTML = `<span class="field-label">${lbl}</span>`;
+          const inp = document.createElement("input"); inp.type = "text"; inp.className = "field-input"; inp.value = item[k] || "";
+          inp.oninput = () => { item[k] = inp.value; scheduleSave(); };
+          l.appendChild(inp); grid.appendChild(l);
+        });
+        card.append(head, grid);
+        list.appendChild(card);
+      });
+    };
+
+    const renderPhotos = () => {
+      const grid = document.getElementById("photoGrid");
+      grid.innerHTML = "";
+      state.photos.forEach((p) => {
+        const card = document.createElement("div"); card.className = "photo-card";
+        const img = document.createElement("img"); img.src = p.dataUrl; img.alt = p.caption || "تصویر";
+        const rm = document.createElement("button"); rm.type = "button"; rm.className = "photo-remove"; rm.textContent = "×";
+        rm.onclick = () => { state.photos = state.photos.filter((x) => x.id !== p.id); renderPhotos(); updateBadges(); scheduleSave(); };
+        const cap = document.createElement("textarea"); cap.className = "photo-caption"; cap.rows = 1; cap.placeholder = "توضیح عکس..."; cap.value = p.caption || "";
+        cap.oninput = () => { p.caption = cap.value; autoGrow(cap); scheduleSave(); };
+        card.append(img, rm, cap);
+        grid.appendChild(card);
+        autoGrow(cap);
+      });
+    };
+
+    const renderAll = () => {
+      renderMeta();
+      renderActivities();
+      renderGeneralActivities();
+      renderPersonnelList("staffList", "staff");
+      renderPersonnelList("workforceList", "workforce");
+      renderMachinery();
+      renderMaterials();
+      renderBlockProgress();
+      renderSimpleCards("testsList", "tests", [["title","عنوان آزمایش",true],["location","موقعیت انجام آزمایش",true]]);
+      renderSimpleCards("incidentsList", "incidents", [["person","فرد حادثه‌دیده",false],["role","سمت",false],["contractor","پیمانکار",false],["location","محل حادثه",false]]);
+      renderSimpleCards("visitorsList", "visitors", [["name","نام و نام خانوادگی",false],["role","سمت",false]]);
+      renderPhotos();
+      updateBadges();
+    };
+
+    // Block tabs
+    document.querySelectorAll(".block-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeBlock = btn.dataset.block;
+        document.querySelectorAll(".block-pill").forEach((b) => b.classList.toggle("active", b === btn));
+        renderBlockProgress();
+      });
+    });
+
+    // Add buttons
+    document.getElementById("addActivityBtn").onclick = () => { state.activities.push({ id: uid(), text: "" }); renderActivities(); updateBadges(); scheduleSave(); };
+    document.getElementById("addGeneralActivityBtn").onclick = () => { state.generalActivities.push({ id: uid(), desc:"", amount:"", share:"", unit:"", location:"", dailyVol:"", doneSoFar:"", percent:"" }); renderGeneralActivities(); scheduleSave(); };
+    document.getElementById("addStaffBtn").onclick = () => { state.staff.push({ id: uid(), name: "", count: 0, hours: "0:00" }); renderPersonnelList("staffList","staff"); updateBadges(); scheduleSave(); };
+    document.getElementById("addWorkforceBtn").onclick = () => { state.workforce.push({ id: uid(), name: "", count: 0, hours: "0:00" }); renderPersonnelList("workforceList","workforce"); updateBadges(); scheduleSave(); };
+    document.getElementById("addMachineBtn").onclick = () => { state.machinery.push({ id: uid(), name: "", count: 0, hours: "0:00", note:"", defect:"", noWork:"" }); renderMachinery(); updateBadges(); scheduleSave(); };
+    document.getElementById("addMaterialBtn").onclick = () => { state.materials.push({ id: uid(), desc:"", unit:"", incoming:"", used:"", note:"" }); renderMaterials(); updateBadges(); scheduleSave(); };
+    document.getElementById("addTestBtn").onclick = () => { state.tests.push({ id: uid(), title:"", location:"" }); renderSimpleCards("testsList","tests",[["title","عنوان آزمایش",true],["location","موقعیت انجام آزمایش",true]]); scheduleSave(); };
+    document.getElementById("addIncidentBtn").onclick = () => { state.incidents.push({ id: uid(), person:"", role:"", contractor:"", location:"" }); renderSimpleCards("incidentsList","incidents",[["person","فرد حادثه‌دیده",false],["role","سمت",false],["contractor","پیمانکار",false],["location","محل حادثه",false]]); scheduleSave(); };
+    document.getElementById("addVisitorBtn").onclick = () => { state.visitors.push({ id: uid(), name:"", role:"" }); renderSimpleCards("visitorsList","visitors",[["name","نام و نام خانوادگی",false],["role","سمت",false]]); scheduleSave(); };
+
+    // Image compression
+    const compress = (file, maxW = 1200, q = 0.78) => new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = img.width > maxW ? maxW / img.width : 1;
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * ratio); c.height = Math.round(img.height * ratio);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          res(c.toDataURL("image/jpeg", q));
+        };
+        img.onerror = rej; img.src = r.result;
+      };
+      r.onerror = rej; r.readAsDataURL(file);
+    });
+
+    document.getElementById("logoInput").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.meta.logo = await compress(f, 400, 0.85); renderMeta(); scheduleSave(); } catch { showToast("خطا در خواندن لوگو"); }
+      e.target.value = "";
+    });
+    document.getElementById("removeLogoBtn").onclick = () => { state.meta.logo = ""; renderMeta(); scheduleSave(); };
+
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []); if (!files.length) return;
+      showToast("در حال آماده‌سازی تصویر...");
+      for (const f of files) {
+        try { state.photos.push({ id: uid(), dataUrl: await compress(f), caption: "" }); } catch {}
+      }
+      e.target.value = ""; renderPhotos(); updateBadges(); scheduleSave();
+    });
+
+    // Official A4 Landscape Report Builder
+    const printReportEl = document.getElementById("printReport");
+    const previewBarEl = document.getElementById("previewBar");
+
+    const buildPrintReport = (data = state) => {
+      const m = data.meta || {};
+      const acts = (data.activities || []).filter((a) => (a.text || "").trim());
+      const half = Math.max(8, Math.ceil(acts.length / 2));
+      const actRows = [];
+      for (let i = 0; i < half; i++) {
+        const right = acts[i] || { text: "" };
+        const left = acts[i + half] || { text: "" };
+        actRows.push(`<tr>
+          <td style="width:28px;">${toFa(i + 1)}</td>
+          <td class="txt-r pre">${esc(right.text)}</td>
+          <td style="width:28px;">${toFa(i + half + 1)}</td>
+          <td class="txt-r pre">${esc(left.text)}</td>
+        </tr>`);
+      }
+
+      const mats = data.materials || [];
+      const matRows = mats.length
+        ? mats.map((x) => `<tr><td class="txt-r">${esc(x.desc)}</td><td>${esc(x.unit)}</td><td>${esc(x.incoming)}</td><td>${esc(x.used)}</td><td class="txt-r pre">${esc(x.note)}</td></tr>`).join("")
+        : `<tr><td colspan="5" style="height:26px;color:#9ca3af;">—</td></tr>`;
+
+      const progRows = [["A","A"],["B","B"],["basement","زیر زمین"]].map(([k, lbl]) => {
+        const b = data.progress?.[k] || {};
+        return `<tr><td class="bg-g">${lbl}</td>${PROGRESS_FIELDS.map((f) => `<td class="ltr">${esc(b[f.key] || "")}</td>`).join("")}</tr>`;
+      }).join("");
+
+      const machTotal = (data.machinery || []).reduce((s,x) => s + (Number(x.count)||0), 0);
+      const machRows = (data.machinery || []).map((x,i) => `<tr>
+        <td style="width:24px;">${toFa(i+1)}</td><td class="txt-r">${esc(x.name)}</td>
+        <td style="width:34px;">${x.count ? toFa(x.count) : "0"}</td>
+        <td class="ltr" style="width:44px;">${esc(x.hours || "0:00")}</td>
+        <td class="txt-r pre">${esc(x.note || "")}</td>
+        <td class="txt-r">${esc(x.defect || "")}</td>
+        <td class="txt-r">${esc(x.noWork || "")}</td>
+      </tr>`).join("");
+
+      const staffTotal = (data.staff || []).reduce((s,x) => s + (Number(x.count)||0), 0);
+      const wfTotal = (data.workforce || []).reduce((s,x) => s + (Number(x.count)||0), 0);
+      const pMax = Math.max((data.staff||[]).length, (data.workforce||[]).length);
+      const pRows = [];
+      for (let i = 0; i < pMax; i++) {
+        const s = data.staff?.[i] || {};
+        const w = data.workforce?.[i] || {};
+        pRows.push(`<tr>
+          <td class="txt-r">${esc(s.name || "")}</td>
+          <td style="width:32px;">${s.name ? toFa(s.count || 0) : ""}</td>
+          <td class="ltr" style="width:42px;">${s.name ? esc(s.hours || "0:00") : ""}</td>
+          <td class="txt-r">${esc(w.name || "")}</td>
+          <td style="width:32px;">${w.name ? toFa(w.count || 0) : ""}</td>
+          <td class="ltr" style="width:42px;">${w.name ? esc(w.hours || "0:00") : ""}</td>
+        </tr>`);
+      }
+
+      const testRows = (data.tests||[]).length
+        ? data.tests.map((t,i) => `<tr><td style="width:24px;">${toFa(i+1)}</td><td class="txt-r">${esc(t.title)}</td><td class="txt-r">${esc(t.location)}</td></tr>`).join("")
+        : `<tr><td colspan="3" style="height:24px;color:#9ca3af;">—</td></tr>`;
+
+      const incRows = (data.incidents||[]).length
+        ? data.incidents.map((t,i) => `<tr><td style="width:24px;">${toFa(i+1)}</td><td class="txt-r">${esc(t.person)}</td><td>${esc(t.role)}</td><td>${esc(t.contractor)}</td><td class="txt-r">${esc(t.location)}</td></tr>`).join("")
+        : `<tr><td colspan="5" style="height:24px;color:#9ca3af;">—</td></tr>`;
+
+      const genRows = (data.generalActivities||[]).length
+        ? data.generalActivities.map((g,i) => `<tr>
+            <td style="width:24px;">${toFa(i+1)}</td><td class="txt-r">${esc(g.desc)}</td>
+            <td>${esc(g.amount)}</td><td>${esc(g.share)}</td><td>${esc(g.unit)}</td>
+            <td class="txt-r">${esc(g.location)}</td><td>${esc(g.dailyVol)}</td><td>${esc(g.doneSoFar)}</td><td>${esc(g.percent)}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="9" style="height:24px;color:#9ca3af;">—</td></tr>`;
+
+      const visRows = (data.visitors||[]).length
+        ? data.visitors.map((v,i) => `<tr><td style="width:24px;">${toFa(i+1)}</td><td class="txt-r">${esc(v.name)}</td><td class="txt-r">${esc(v.role)}</td></tr>`).join("")
+        : `<tr><td colspan="3" style="height:24px;color:#9ca3af;">—</td></tr>`;
+
+      const photos = data.photos || [];
+      const photosHtml = photos.length
+        ? `<div class="${photos.length > 6 ? "of-block-flow" : "of-block"}">
+            <div class="of-block-title">تصاویر گزارش</div>
+            <div class="of-photos-grid">
+              ${photos.map((p) => `<figure class="of-photo-card" style="margin:0;">
+                <img src="${p.dataUrl}" alt="${esc(p.caption || "تصویر")}" />
+                ${p.caption ? `<figcaption class="of-photo-cap">${esc(p.caption)}</figcaption>` : ""}
+              </figure>`).join("")}
+            </div>
+          </div>`
+        : "";
+
+      printReportEl.innerHTML = `
+        <div class="of-block" style="margin-top:0;">
+          <h1 class="of-title">گزارش روزانه کارگاهی</h1>
+          <table class="of-table">
+            <tbody>
+              <tr>
+                <td class="bg-g" style="width:68px;">پروژه:</td>
+                <td style="width:185px;font-weight:700;">${esc(m.project)}</td>
+                <td class="bg-g" style="width:68px;">شماره گزارش:</td>
+                <td class="bg-y ltr" style="width:82px;">${esc(m.reportNo)}</td>
+                <td rowspan="2" colspan="2" class="bg-g">ساعت کاری کارگاه</td>
+                <td rowspan="2" colspan="2" class="bg-g">دما (سانتیگراد)</td>
+                <td class="bg-g" style="width:68px;">وضعیت جوی:</td>
+                <td style="width:85px;font-weight:700;">${esc(m.weather)}</td>
+                <td rowspan="4" style="width:92px;">${m.logo ? `<img src="${m.logo}" class="of-logo" alt="لوگو" />` : ""}</td>
+              </tr>
+              <tr>
+                <td class="bg-g">کارفرما:</td>
+                <td>${esc(m.employer)}</td>
+                <td class="bg-g">ماه:</td>
+                <td>${esc(m.month)}</td>
+                <td rowspan="3" class="bg-g">وضعیت زمین:</td>
+                <td rowspan="3" style="font-weight:700;">${esc(m.ground)}</td>
+              </tr>
+              <tr>
+                <td class="bg-g">نظارت:</td>
+                <td>${esc(m.consultant)}</td>
+                <td class="bg-g">روز:</td>
+                <td class="${m.weekday === "جمعه" ? "bg-red-txt" : ""}" style="font-weight:700;">${esc(m.weekday)}</td>
+                <td class="bg-g" style="width:46px;">شروع</td>
+                <td class="bg-g" style="width:46px;">خاتمه</td>
+                <td class="bg-g" style="width:46px;">حداکثر</td>
+                <td class="bg-g" style="width:46px;">حداقل</td>
+              </tr>
+              <tr>
+                <td class="bg-g">پیمانکار:</td>
+                <td>${esc(m.contractor)}</td>
+                <td class="bg-g">تاریخ:</td>
+                <td class="ltr">${esc(m.date)}</td>
+                <td class="ltr">${esc(m.startTime)}</td>
+                <td class="ltr">${esc(m.endTime)}</td>
+                <td class="ltr">${esc(m.tempMax)}</td>
+                <td class="ltr">${esc(m.tempMin)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="of-block">
+          <div class="of-block-title">فعالیت‌های انجام شده در روز جاری</div>
+          <table class="of-table">
+            <thead>
+              <tr><th class="bg-y" style="width:28px;">ردیف</th><th class="bg-y">شرح</th><th class="bg-y" style="width:28px;">ردیف</th><th class="bg-y">شرح</th></tr>
+            </thead>
+            <tbody>${actRows}</tbody>
+          </table>
+        </div>
+
+        <div class="of-block">
+          <div class="of-block-title">درصد پیشرفت بلوک‌ها</div>
+          <table class="of-table">
+            <thead>
+              <tr><th class="bg-y" style="width:66px;">بلوک</th>${PROGRESS_FIELDS.map((f) => `<th class="bg-y">${f.label}</th>`).join("")}</tr>
+            </thead>
+            <tbody>${progRows}</tbody>
+          </table>
+        </div>
+
+        <div class="of-two-col">
+          <div>
+            <div class="of-block-title">ماشین‌آلات</div>
+            <table class="of-table">
+              <thead>
+                <tr>
+                  <th class="bg-y" rowspan="2" style="width:24px;">ردیف</th>
+                  <th class="bg-y" rowspan="2">ماشین‌آلات</th>
+                  <th class="bg-y" rowspan="2" style="width:34px;">تعداد</th>
+                  <th class="bg-y" colspan="2">کارکرد روزانه</th>
+                  <th class="bg-y" colspan="2">دلایل کسر کارکرد</th>
+                </tr>
+                <tr>
+                  <th class="bg-y" style="width:44px;">ساعت</th>
+                  <th class="bg-y">توضیحات</th>
+                  <th class="bg-y">نقص فنی</th>
+                  <th class="bg-y">نبود کار</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${machRows}
+                <tr class="bg-g"><td colspan="2">جمع ماشین‌آلات</td><td>${toFa(machTotal)}</td><td colspan="4"></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <div class="of-block-title">نیروی انسانی</div>
+            <table class="of-table">
+              <thead>
+                <tr>
+                  <th class="bg-y">نیروی کادر</th><th class="bg-y" style="width:32px;">نفر</th><th class="bg-y" style="width:42px;">ساعت</th>
+                  <th class="bg-y">نیروی کارگاهی</th><th class="bg-y" style="width:32px;">نفر</th><th class="bg-y" style="width:42px;">ساعت</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pRows.join("")}
+                <tr class="bg-g">
+                  <td>جمع کل پرسنل</td><td>${toFa(staffTotal)}</td><td></td>
+                  <td>جمع کل پرسنل کارگاه</td><td>${toFa(wfTotal)}</td><td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="of-block">
+          <div class="of-block-title">مصالح و ابزارآلات وارده و مصرفی به کارگاه</div>
+          <table class="of-table">
+            <thead>
+              <tr><th class="bg-y">شرح</th><th class="bg-y" style="width:60px;">واحد</th><th class="bg-y" style="width:80px;">ورودی امروز</th><th class="bg-y" style="width:80px;">مصرفی</th><th class="bg-y">توضیحات</th></tr>
+            </thead>
+            <tbody>${matRows}</tbody>
+          </table>
+        </div>
+
+        <div class="of-two-col">
+          <div>
+            <div class="of-block-title">آزمایش‌های انجام گرفته در روز جاری</div>
+            <table class="of-table">
+              <thead><tr><th class="bg-y" style="width:24px;">ردیف</th><th class="bg-y">عنوان آزمایش</th><th class="bg-y">موقعیت انجام آزمایش</th></tr></thead>
+              <tbody>${testRows}</tbody>
+            </table>
+          </div>
+          <div>
+            <div class="of-block-title" style="background:#dc2626 !important;color:#fff;">حوادث رخداده</div>
+            <table class="of-table">
+              <thead><tr><th class="bg-y" style="width:24px;">ردیف</th><th class="bg-y">فرد حادثه‌دیده</th><th class="bg-y">سمت</th><th class="bg-y">پیمانکار</th><th class="bg-y">محل حادثه</th></tr></thead>
+              <tbody>${incRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="of-block">
+          <div class="of-block-title">اطلاعات عمومی فعالیت‌ها</div>
+          <table class="of-table">
+            <thead>
+              <tr>
+                <th class="bg-y" style="width:24px;">ردیف</th><th class="bg-y">شرح عملیات</th><th class="bg-y">میزان</th>
+                <th class="bg-y">سهم</th><th class="bg-y">واحد</th><th class="bg-y">موقعیت</th>
+                <th class="bg-y">حجم روزانه</th><th class="bg-y">انجام شده تاکنون</th><th class="bg-y">درصد پیشرفت</th>
+              </tr>
+            </thead>
+            <tbody>${genRows}</tbody>
+          </table>
+        </div>
+
+        <div class="of-three-col">
+          <div>
+            <div class="of-block-title">بازدیدکنندگان</div>
+            <table class="of-table">
+              <thead><tr><th class="bg-y" style="width:24px;">ردیف</th><th class="bg-y">نام و نام خانوادگی</th><th class="bg-y">سمت</th></tr></thead>
+              <tbody>${visRows}</tbody>
+            </table>
+          </div>
+          <div>
+            <div class="of-block-title">عدم رعایت ایمنی / کیفیت کار</div>
+            <table class="of-table">
+              <tbody>
+                <tr><td class="bg-y" style="font-size:9.5px;">ایمنی (در صورت خالی بودن رعایت شده است)</td></tr>
+                <tr><td class="txt-r pre" style="min-height:28px;height:28px;">${esc(data.safetyNotes)}</td></tr>
+                <tr><td class="bg-y" style="font-size:9.5px;">کیفیت و مشخصات فنی (در صورت خالی بودن رعایت شده است)</td></tr>
+                <tr><td class="txt-r pre" style="min-height:28px;height:28px;">${esc(data.qualityNotes)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="of-block-title">راهکار جهت رفع مشکلات / متفرقه</div>
+            <table class="of-table">
+              <tbody>
+                <tr><td class="txt-r pre" style="height:44px;vertical-align:top;">${esc(data.solutions)}</td></tr>
+                <tr><td class="bg-y" style="font-size:9.5px;">متفرقه</td></tr>
+                <tr><td class="txt-r pre" style="height:44px;vertical-align:top;">${esc(data.miscNotes)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        ${photosHtml}
+
+        <div class="of-sign-grid">
+          <div class="of-sign-cell"><div>نام و نام خانوادگی / امضا</div><div class="of-sign-name"></div></div>
+          <div class="of-sign-cell"><div>سرپرست کارگاه</div><div class="of-sign-name">${esc(m.siteManager)}</div></div>
+          <div class="of-sign-cell"><div>سرپرست نظارت</div><div class="of-sign-name">${esc(m.supervisor)}</div></div>
+        </div>
+      `;
+    };
+
+    document.getElementById("previewBtn").onclick = () => {
+      buildPrintReport(state);
+      document.body.classList.add("preview-mode");
+      previewBarEl.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    document.getElementById("closePreviewBtn").onclick = () => {
+      document.body.classList.remove("preview-mode");
+      previewBarEl.hidden = true;
+    };
+    const triggerPrint = () => { buildPrintReport(state); window.print(); };
+    document.getElementById("printBtn").onclick = triggerPrint;
+    document.getElementById("previewPrintBtn").onclick = () => window.print();
+
+    // Menu & Reset (two-step)
+    const menuDialog = document.getElementById("menuDialog");
+    document.getElementById("openMenuBtn").onclick = () => menuDialog.showModal();
+    document.getElementById("closeMenuBtn").onclick = () => menuDialog.close();
+    menuDialog.addEventListener("click", (e) => { if (e.target === menuDialog) menuDialog.close(); });
+
+    const startFreshDay = () => {
+      activeArchiveId = null;
+      const keep = { ...state.meta };
+      state = createDefaultState();
+      state.meta = {
+        ...keep,
+        reportNo: "",
+        month: getTodayMonth(),
+        weekday: getTodayWeekday(),
+        date: getTodayJalali(),
+        tempMax: "", tempMin: "", weather: "", ground: "",
+      };
+      renderAll();
+      scheduleSave();
+      showToast("فرم برای گزارش روز جدید آماده شد");
+    };
+
+    document.getElementById("newReportBtn").onclick = () => { startFreshDay(); menuDialog.close(); };
+
+    document.getElementById("exportBackupBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `site-report-${Date.now()}.json`; a.click();
+      URL.revokeObjectURL(url); menuDialog.close(); showToast("فایل پشتیبان دانلود شد");
+    };
+
+    document.getElementById("importBackupInput").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (!parsed || !parsed.meta) throw new Error("bad");
+        state = { ...createDefaultState(), ...parsed, meta: { ...createDefaultState().meta, ...parsed.meta } };
+        renderAll(); await saveCurrent(state); menuDialog.close(); showToast("پشتیبان بازیابی شد");
+      } catch { showToast("فایل پشتیبان معتبر نیست"); }
+      e.target.value = "";
+    });
+
+    const resetBtn = document.getElementById("resetAllBtn");
+    const resetLabel = resetBtn.textContent;
+    let resetArmed = false, resetTimer = null;
+    const disarmReset = () => { resetArmed = false; clearTimeout(resetTimer); resetBtn.textContent = resetLabel; resetBtn.style.fontWeight = ""; };
+    menuDialog.addEventListener("close", disarmReset);
+    resetBtn.onclick = async () => {
+      if (!resetArmed) {
+        resetArmed = true; resetBtn.textContent = "مطمئنید؟ دوباره بزنید"; resetBtn.style.fontWeight = "700";
+        clearTimeout(resetTimer); resetTimer = setTimeout(disarmReset, 4000); return;
+      }
+      disarmReset(); clearTimeout(saveTimer); activeArchiveId = null;
+      state = createDefaultState(); renderAll();
+      try { await saveCurrent(state); saveStatusText.textContent = "ذخیره شد"; } catch {}
+      menuDialog.close(); showToast("بازنشانی انجام شد");
+    };
+
+    // Archive
+    const archiveDialog = document.getElementById("archiveDialog");
+    const archiveListEl = document.getElementById("archiveList");
+    const archiveSearchEl = document.getElementById("archiveSearchInput");
+    const archiveTotalText = document.getElementById("archiveTotalText");
+    const archiveStorageText = document.getElementById("archiveStorageText");
+    const archiveBadge = document.getElementById("archiveCountBadge");
+
+    const updateArchiveBadge = async () => {
+      try { archiveCache = await listArchiveDB(); archiveBadge.textContent = toFa(archiveCache.length); }
+      catch { archiveBadge.textContent = "۰"; }
+    };
+
+    const drawArchive = async () => {
+      const q = (archiveSearchEl.value || "").trim().toLowerCase();
+      const filtered = q ? archiveCache.filter((it) => {
+        const hay = [it.meta?.reportNo, it.meta?.weekday, it.meta?.date, it.meta?.project, it.miscNotes,
+          ...(it.activities||[]).map((a)=>a.text)].filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(q);
+      }) : archiveCache;
+
+      archiveTotalText.textContent = filtered.length === archiveCache.length
+        ? `${toFa(archiveCache.length)} گزارش` : `${toFa(filtered.length)} از ${toFa(archiveCache.length)} گزارش`;
+      if (navigator.storage?.estimate) {
+        try { const e = await navigator.storage.estimate(); archiveStorageText.textContent = `حافظه: ${formatBytes(e.usage)}`; } catch {}
+      }
+
+      archiveListEl.innerHTML = "";
+      if (!filtered.length) {
+        archiveListEl.innerHTML = `<div class="empty-state">${archiveCache.length ? "موردی پیدا نشد." : "هنوز گزارشی در آرشیو نیست."}</div>`;
+        return;
+      }
+      filtered.slice(0, archiveLimit).forEach((it) => {
+        const card = document.createElement("div"); card.className = "archive-item";
+        const isAct = activeArchiveId && activeArchiveId === it.archiveId;
+        const dt = [it.meta?.weekday, it.meta?.date].filter(Boolean).join(" ") || "بدون تاریخ";
+        card.innerHTML = `<div>
+          <div class="archive-date">${esc(dt)}${it.meta?.reportNo ? ` · شماره ${esc(it.meta.reportNo)}` : ""}${isAct ? " · فعلی" : ""}</div>
+          <div class="archive-sub">${esc(it.meta?.project || "")} · ${toFa(it.activitiesCount||0)} فعالیت · ${toFa(it.totalWorkers||0)} نفر · ${toFa(it.photosCount||0)} عکس</div>
+        </div>`;
+        const acts = document.createElement("div"); acts.className = "archive-actions";
+
+        const openB = document.createElement("button"); openB.type = "button"; openB.className = "mini-btn"; openB.textContent = "باز کردن";
+        openB.onclick = async () => {
+          const full = await loadArchiveFullDB(it.archiveId); if (!full) return showToast("پیدا نشد");
+          activeArchiveId = full.archiveId;
+          state = { ...createDefaultState(), ...full, meta: { ...createDefaultState().meta, ...(full.meta||{}) } };
+          renderAll(); try { await saveCurrent(state); } catch {}
+          archiveDialog.close(); showToast("گزارش باز شد");
+        };
+
+        const pdfB = document.createElement("button"); pdfB.type = "button"; pdfB.className = "mini-btn"; pdfB.textContent = "PDF";
+        pdfB.onclick = async () => {
+          const full = await loadArchiveFullDB(it.archiveId); if (!full) return showToast("پیدا نشد");
+          archiveDialog.close();
+          buildPrintReport({ ...createDefaultState(), ...full, meta: { ...createDefaultState().meta, ...(full.meta||{}) } });
+          document.body.classList.add("preview-mode"); previewBarEl.hidden = false; window.scrollTo({ top: 0 });
+        };
+
+        const delB = document.createElement("button"); delB.type = "button"; delB.className = "mini-btn mini-btn-danger"; delB.textContent = "حذف";
+        let armed = false, tm = null;
+        delB.onclick = async () => {
+          if (!armed) { armed = true; delB.textContent = "تأیید حذف"; clearTimeout(tm); tm = setTimeout(() => { armed = false; delB.textContent = "حذف"; }, 3500); return; }
+          clearTimeout(tm); await deleteArchiveDB(it.archiveId);
+          if (activeArchiveId === it.archiveId) activeArchiveId = null;
+          archiveCache = archiveCache.filter((x) => x.archiveId !== it.archiveId);
+          archiveBadge.textContent = toFa(archiveCache.length); drawArchive(); showToast("حذف شد");
+        };
+
+        acts.append(openB, pdfB, delB); card.appendChild(acts); archiveListEl.appendChild(card);
+      });
+
+      if (filtered.length > archiveLimit) {
+        const more = document.createElement("button"); more.type = "button"; more.className = "add-btn";
+        more.textContent = `نمایش ${toFa(filtered.length - archiveLimit)} گزارش قدیمی‌تر`;
+        more.onclick = () => { archiveLimit += 30; drawArchive(); };
+        archiveListEl.appendChild(more);
+      }
+    };
+
+    const openArchive = async () => {
+      archiveDialog.showModal();
+      archiveListEl.innerHTML = `<div class="empty-state">در حال بارگذاری...</div>`;
+      try { archiveCache = await listArchiveDB(); archiveBadge.textContent = toFa(archiveCache.length); archiveLimit = 30; drawArchive(); }
+      catch { archiveListEl.innerHTML = `<div class="empty-state">دسترسی به آرشیو در این حالت فعال نیست.</div>`; }
+    };
+
+    const saveNowArchive = async () => {
+      try {
+        const saved = await saveToArchiveDB(state, activeArchiveId);
+        activeArchiveId = saved.archiveId;
+        await updateArchiveBadge();
+        showToast("در آرشیو ذخیره شد");
+        if (archiveDialog.open) { archiveLimit = 30; drawArchive(); }
+      } catch { showToast("ذخیره در آرشیو انجام نشد"); }
+    };
+
+    archiveSearchEl.oninput = () => { archiveLimit = 30; drawArchive(); };
+    document.getElementById("headerArchiveBtn").onclick = openArchive;
+    document.getElementById("openArchiveBtn").onclick = () => { menuDialog.close(); openArchive(); };
+    document.getElementById("saveArchiveBtn").onclick = async () => { await saveNowArchive(); menuDialog.close(); };
+    document.getElementById("archiveSaveNowBtn").onclick = saveNowArchive;
+    document.getElementById("archiveNewReportBtn").onclick = () => { startFreshDay(); archiveDialog.close(); };
+    document.getElementById("closeArchiveBtn").onclick = () => archiveDialog.close();
+    archiveDialog.addEventListener("click", (e) => { if (e.target === archiveDialog) archiveDialog.close(); });
+
+    // Service Worker (HTTPS / localhost only)
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+
+    // Immediate render so UI always shows even if IndexedDB is blocked in Preview
+    renderAll();
+    (async () => {
+      if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+      try {
+        const saved = await Promise.race([
+          loadCurrent(),
+          new Promise((r) => setTimeout(() => r("__TIMEOUT__"), 1200)),
+        ]);
+        if (saved === "__TIMEOUT__") { saveStatusText.textContent = "حالت پیش‌نمایش"; return; }
+        if (saved && saved.meta) {
+          const def = createDefaultState();
+          state = { ...def, ...saved, meta: { ...def.meta, ...saved.meta }, photos: Array.isArray(saved.photos) ? saved.photos : [] };
+          renderAll();
+          saveStatusText.textContent = "بازیابی از حافظه";
+        }
+        setTimeout(updateArchiveBadge, 200);
+      } catch {
+        saveStatusText.textContent = "حالت پیش‌نمایش";
+      }
+    })();
+  })();
+  </script>
 </body>
 </html>
