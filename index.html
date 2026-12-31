@@ -511,176 +511,273 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* =====================================================================
-       Official Printable Form (A4 Landscape, crisp yellow/black grid)
+       Modern Executive A4 Portrait PDF Report
        ===================================================================== */
     .print-report {
       display: none;
       background: #fff;
-      color: #000;
+      color: #18181b;
     }
 
     body.preview-mode .app-shell { display: none; }
     body.preview-mode .print-report {
       display: block;
-      width: min(98vw, 1120px);
+      width: min(96vw, 820px);
       margin: 14px auto 116px;
-      padding: 16px;
+      padding: 26px 28px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-      overflow-x: auto;
     }
 
-    .of-title {
-      text-align: center;
-      font-size: 16px;
-      font-weight: 700;
-      border: 1.5px solid #000;
-      border-bottom: 0;
-      padding: 6px;
-      margin: 0;
-      background: #fff;
-    }
-
-    .of-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 10.5px;
-      line-height: 1.35;
-      table-layout: fixed;
-    }
-
-    .of-table th, .of-table td {
-      border: 1px solid #000;
-      padding: 3px 4px;
-      text-align: center;
-      vertical-align: middle;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-    }
-
-    .of-col-idx {
-      width: 34px !important;
-      white-space: nowrap;
-    }
-
-    .of-table .txt-r { text-align: right; }
-    .of-table .pre { white-space: pre-wrap; }
-    .of-table .bg-y {
-      background: #fde047 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-      font-weight: 700;
-    }
-    .of-table .bg-g {
-      background: #f3f4f6 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-      font-weight: 700;
-    }
-    .of-table .bg-red-txt { color: #dc2626; font-weight: 700; }
-    .of-table .ltr { direction: ltr; font-variant-numeric: tabular-nums; }
-    .of-table thead { display: table-header-group; }
-    .of-table tr { break-inside: avoid; page-break-inside: avoid; }
-
-    .of-block {
-      margin-top: 6px;
+    .ex-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 2.5px solid #18181b;
+      margin-bottom: 14px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
-    .of-block-flow {
-      margin-top: 6px;
+
+    .ex-header-main { flex: 1; min-width: 0; }
+    .ex-title { margin: 0 0 4px; font-size: 19px; font-weight: 700; color: #18181b; }
+    .ex-subtitle { margin: 0; font-size: 13px; color: #52525b; font-weight: 500; }
+
+    .ex-header-badge {
+      background: #18181b !important;
+      color: #fff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 126px;
+      flex-shrink: 0;
+    }
+    .ex-header-badge .dt { font-size: 12.5px; font-weight: 700; display: block; }
+    .ex-header-badge .rn { font-size: 11px; color: #d4d4d8; margin-top: 2px; display: block; direction: ltr; }
+    .ex-logo { max-width: 66px; max-height: 58px; object-fit: contain; flex-shrink: 0; }
+
+    .ex-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ex-meta-item {
+      border: 1px solid #e4e4e7;
+      background: #fafafa !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11px;
+    }
+    .ex-meta-item span { display: block; color: #71717a; font-size: 9.5px; margin-bottom: 1px; }
+    .ex-meta-item strong { color: #18181b; font-weight: 600; }
+
+    .ex-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ex-kpi {
+      border: 1px solid #e4e4e7;
+      border-top: 3px solid #18181b;
+      border-radius: 7px;
+      padding: 7px 10px;
+      text-align: center;
+      background: #fff;
+    }
+    .ex-kpi .num { font-size: 16px; font-weight: 700; color: #18181b; line-height: 1.2; }
+    .ex-kpi .lbl { font-size: 10px; color: #71717a; margin-top: 2px; }
+
+    .ex-section {
+      margin-bottom: 15px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ex-section-flow {
+      margin-bottom: 15px;
       break-inside: auto;
       page-break-inside: auto;
     }
-    .of-block-title {
-      background: #fde047 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-      border: 1px solid #000;
-      border-bottom: 0;
-      text-align: center;
+    .ex-section-title {
+      margin: 0 0 7px;
+      font-size: 12.5px;
       font-weight: 700;
-      font-size: 11px;
-      padding: 3px 6px;
+      color: #18181b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-right: 3px solid #eab308;
+      padding-right: 8px;
       break-after: avoid;
       page-break-after: avoid;
     }
+    .ex-section-title span { font-size: 10.5px; font-weight: 500; color: #71717a; }
 
-    .of-two-col {
+    .ex-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .ex-table thead { display: table-header-group; }
+    .ex-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .ex-table th, .ex-table td {
+      border: 1px solid #e4e4e7;
+      padding: 5px 8px;
+      text-align: right;
+      vertical-align: top;
+    }
+    .ex-table th {
+      background: #f4f4f5 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-weight: 600;
+      color: #27272a;
+      font-size: 10.5px;
+    }
+    .ex-table .c { text-align: center; }
+    .ex-table .ltr { direction: ltr; font-variant-numeric: tabular-nums; }
+    .ex-table .pre { white-space: pre-wrap; }
+    .ex-table .idx { width: 32px; text-align: center; color: #71717a; }
+    .ex-table .total-row td {
+      background: #f4f4f5 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-weight: 700;
+    }
+
+    .ex-two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 12px;
       align-items: start;
-      margin-top: 6px;
+      margin-bottom: 15px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .of-three-col {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr 1fr;
-      gap: 6px;
-      align-items: start;
-      margin-top: 6px;
+    .ex-note-box {
+      border: 1px solid #e4e4e7;
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      background: #fafafa !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .of-logo {
-      max-width: 78px;
-      max-height: 62px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
+    .ex-ok-pill {
+      display: inline-block;
+      background: #ecfdf5 !important;
+      color: #047857 !important;
+      border: 1px solid #a7f3d0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      font-weight: 600;
     }
 
-    .of-sign-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border: 1px solid #000;
-      margin-top: 6px;
+    .ex-act-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ex-act-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      border: 1px solid #e4e4e7;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      line-height: 1.55;
       break-inside: avoid;
       page-break-inside: avoid;
     }
-    .of-sign-cell {
-      border-left: 1px solid #000;
-      min-height: 66px;
-      padding: 6px;
-      text-align: center;
-      font-size: 11px;
+    .ex-act-num {
+      background: #f4f4f5 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      color: #27272a;
+      font-size: 10px;
       font-weight: 700;
+      min-width: 22px;
+      height: 20px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .ex-photos {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .ex-photo-card {
+      border: 1px solid #e4e4e7;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ex-photo-card img { width: 100%; height: 185px; object-fit: cover; display: block; }
+    .ex-photo-cap {
+      padding: 5px 8px;
+      font-size: 10.5px;
+      color: #3f3f46;
+      border-top: 1px solid #e4e4e7;
+      white-space: pre-wrap;
+    }
+
+    .ex-sign-row {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ex-sign-box {
+      border: 1px solid #e4e4e7;
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      min-height: 76px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .of-sign-cell:last-child { border-left: 0; }
-    .of-sign-name { font-weight: 500; font-size: 10.5px; color: #374151; }
+    .ex-sign-role { font-size: 11px; font-weight: 700; color: #18181b; }
+    .ex-sign-name { font-size: 11px; color: #52525b; padding-top: 26px; border-bottom: 1px dashed #d4d4d8; }
 
-    .of-photos-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 8px;
-      border: 1px solid #000;
-    }
-    .of-photo-card {
-      border: 1px solid #9ca3af;
-      overflow: hidden;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    .of-photo-card img {
-      width: 100%; height: 145px; object-fit: cover; display: block;
-    }
-    .of-photo-cap {
-      padding: 3px 6px; font-size: 10px; text-align: right;
-      border-top: 1px solid #d1d5db; white-space: pre-wrap;
-    }
-
-    /* Print Stylesheet: A4 Landscape, margin: 0 hides browser URL/date headers */
+    /* Print Stylesheet: A4 Portrait, margin: 0 hides browser URL/date headers */
     @page {
-      size: A4 landscape;
+      size: A4 portrait;
       margin: 0;
     }
 
@@ -696,10 +793,9 @@
         width: auto !important;
         max-width: none !important;
         margin: 0 !important;
-        padding: 7mm 8mm !important;
+        padding: 11mm 12mm !important;
         border: 0 !important;
         box-shadow: none !important;
-        overflow: visible !important;
       }
     }
   </style>
@@ -732,12 +828,12 @@
     <nav class="tabs-wrap" aria-label="بخش‌های گزارش">
       <div class="tabs" id="tabsBar">
         <button type="button" class="tab-btn active" data-tab="info">مشخصات</button>
-        <button type="button" class="tab-btn" data-tab="activities">فعالیت‌ها <span class="badge" id="badgeActivities">۰</span></button>
         <button type="button" class="tab-btn" data-tab="personnel">پرسنل <span class="badge" id="badgePersonnel">۰</span></button>
-        <button type="button" class="tab-btn" data-tab="machinery">ماشین‌آلات <span class="badge" id="badgeMachinery">۰</span></button>
-        <button type="button" class="tab-btn" data-tab="materials">مصالح و پیشرفت <span class="badge" id="badgeMaterials">۰</span></button>
-        <button type="button" class="tab-btn" data-tab="safety">ایمنی و سایر</button>
+        <button type="button" class="tab-btn" data-tab="activities">فعالیت‌ها و توضیحات <span class="badge" id="badgeActivities">۰</span></button>
         <button type="button" class="tab-btn" data-tab="photos">تصاویر <span class="badge" id="badgePhotos">۰</span></button>
+        <button type="button" class="tab-btn" data-tab="materials">مصالح <span class="badge" id="badgeMaterials">۰</span></button>
+        <button type="button" class="tab-btn" data-tab="safety">ایمنی و سایر</button>
+        <button type="button" class="tab-btn" data-tab="machinery">ماشین‌آلات <span class="badge" id="badgeMachinery">۰</span></button>
       </div>
     </nav>
 
@@ -1011,6 +1107,7 @@
     </div>
     <div class="sheet-actions">
       <button type="button" class="sheet-btn" id="newReportBtn">شروع گزارش جدید (حفظ مشخصات پایه)</button>
+      <button type="button" class="sheet-btn" id="saveDefaultBtn">ذخیره مقادیر فعلی به عنوان پیش‌فرض</button>
       <button type="button" class="sheet-btn" id="exportBackupBtn">دانلود پشتیبان کامل (گزارش فعلی + کل آرشیو)</button>
       <label class="sheet-btn" for="importBackupInput">
         بازیابی از فایل پشتیبان
@@ -1180,6 +1277,68 @@
         tx.oncomplete = () => res();
         tx.onerror = () => rej(tx.error);
       });
+    };
+
+    const loadDefaultTemplate = async () => {
+      try {
+        const db = await openDB();
+        return await new Promise((res) => {
+          const tx = db.transaction(STORE_CURRENT, "readonly");
+          const req = tx.objectStore(STORE_CURRENT).get("default_template");
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => res(null);
+        });
+      } catch { return null; }
+    };
+
+    const saveDefaultTemplate = async (data) => {
+      const tpl = {
+        meta: {
+          project: data.meta.project || "",
+          employer: data.meta.employer || "",
+          consultant: data.meta.consultant || "",
+          contractor: data.meta.contractor || "",
+          startTime: data.meta.startTime || "8:00",
+          endTime: data.meta.endTime || "17:00",
+          siteManager: data.meta.siteManager || "",
+          supervisor: data.meta.supervisor || "",
+          logo: data.meta.logo || "",
+        },
+        staffNames: (data.staff || []).map((s) => s.name).filter((n) => n && n.trim()),
+        workforceNames: (data.workforce || []).map((w) => w.name).filter((n) => n && n.trim()),
+        machineryNames: (data.machinery || []).map((m) => m.name).filter((n) => n && n.trim()),
+      };
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(STORE_CURRENT, "readwrite");
+        tx.objectStore(STORE_CURRENT).put(tpl, "default_template");
+        tx.oncomplete = () => res(tpl);
+        tx.onerror = () => rej(tx.error);
+      });
+    };
+
+    const buildFreshFromTemplate = async () => {
+      const base = createDefaultState();
+      const tpl = await loadDefaultTemplate();
+      if (!tpl) return base;
+      return {
+        ...base,
+        meta: {
+          ...base.meta,
+          ...tpl.meta,
+          reportNo: "",
+          month: getTodayMonth(),
+          weekday: getTodayWeekday(),
+          date: getTodayJalali(),
+          tempMax: "",
+          tempMin: "",
+          weather: "",
+          ground: "",
+        },
+        staff: (tpl.staffNames?.length ? tpl.staffNames : DEFAULT_STAFF).map((name) => ({ id: uid(), name, count: 0, hours: "0:00", note: "" })),
+        workforce: (tpl.workforceNames?.length ? tpl.workforceNames : DEFAULT_WORKFORCE).map((name) => ({ id: uid(), name, count: 0, hours: "0:00", note: "" })),
+        machinery: (tpl.machineryNames?.length ? tpl.machineryNames : DEFAULT_MACHINES).map((name) => ({ id: uid(), name, count: 0, hours: "0:00", note: "", defect: "", noWork: "" })),
+      };
     };
 
     const saveToArchiveDB = async (data, existingId = null) => {
@@ -1717,288 +1876,235 @@
       e.target.value = ""; renderPhotos(); updateBadges(); scheduleSave();
     });
 
-    // Official A4 Landscape Report Builder
+    // Modern Executive A4 Portrait PDF Report Builder
     const printReportEl = document.getElementById("printReport");
     const previewBarEl = document.getElementById("previewBar");
 
     const buildPrintReport = (data = state) => {
       const m = data.meta || {};
       const acts = (data.activities || []).filter((a) => (a.text || "").trim());
-      const half = Math.max(8, Math.ceil(acts.length / 2));
-      const actRows = [];
-      for (let i = 0; i < half; i++) {
-        const right = acts[i] || { text: "" };
-        const left = acts[i + half] || { text: "" };
-        actRows.push(`<tr>
-          <td class="of-col-idx">${toFa(i + 1)}</td>
-          <td class="txt-r pre">${esc(right.text)}</td>
-          <td class="of-col-idx">${toFa(i + half + 1)}</td>
-          <td class="txt-r pre">${esc(left.text)}</td>
-        </tr>`);
-      }
+      const staffAll = data.staff || [];
+      const wfAll = data.workforce || [];
+      const staffActive = staffAll.filter((x) => (Number(x.count)||0) > 0 || (x.note||"").trim());
+      const wfActive = wfAll.filter((x) => (Number(x.count)||0) > 0 || (x.note||"").trim());
+      const staffTotal = staffAll.reduce((s,x) => s + (Number(x.count)||0), 0);
+      const wfTotal = wfAll.reduce((s,x) => s + (Number(x.count)||0), 0);
+
+      const machAll = data.machinery || [];
+      const machActive = machAll.filter((x) => (Number(x.count)||0) > 0 || (x.note||"").trim() || (x.defect||"").trim() || (x.noWork||"").trim());
+      const machTotal = machAll.reduce((s,x) => s + (Number(x.count)||0), 0);
 
       const mats = data.materials || [];
-      const matRows = mats.length
-        ? mats.map((x) => `<tr><td class="txt-r">${esc(x.desc)}</td><td>${esc(x.unit)}</td><td>${esc(x.incoming)}</td><td>${esc(x.used)}</td><td class="txt-r pre">${esc(x.note)}</td></tr>`).join("")
-        : `<tr><td colspan="5" style="height:26px;color:#9ca3af;">—</td></tr>`;
-
-      const progRows = [["A","A"],["B","B"],["basement","زیر زمین"]].map(([k, lbl]) => {
-        const b = data.progress?.[k] || {};
-        return `<tr><td class="bg-g">${lbl}</td>${PROGRESS_FIELDS.map((f) => `<td class="ltr">${esc(b[f.key] || "")}</td>`).join("")}</tr>`;
-      }).join("");
-
-      const machTotal = (data.machinery || []).reduce((s,x) => s + (Number(x.count)||0), 0);
-      const machRows = (data.machinery || []).map((x,i) => `<tr>
-        <td class="of-col-idx">${toFa(i+1)}</td><td class="txt-r">${esc(x.name)}</td>
-        <td style="width:34px;">${x.count ? toFa(x.count) : "0"}</td>
-        <td class="ltr" style="width:44px;">${esc(x.hours || "0:00")}</td>
-        <td class="txt-r pre">${esc(x.note || "")}</td>
-        <td class="txt-r">${esc(x.defect || "")}</td>
-        <td class="txt-r">${esc(x.noWork || "")}</td>
-      </tr>`).join("");
-
-      const staffTotal = (data.staff || []).reduce((s,x) => s + (Number(x.count)||0), 0);
-      const wfTotal = (data.workforce || []).reduce((s,x) => s + (Number(x.count)||0), 0);
-      const pMax = Math.max((data.staff||[]).length, (data.workforce||[]).length);
-      const pRows = [];
-      for (let i = 0; i < pMax; i++) {
-        const s = data.staff?.[i] || {};
-        const w = data.workforce?.[i] || {};
-        pRows.push(`<tr>
-          <td class="txt-r">${esc(s.name || "")}${s.note ? `<div class="pre" style="font-size:8.5px;color:#4b5563;">${esc(s.note)}</div>` : ""}</td>
-          <td style="width:32px;">${s.name ? toFa(s.count || 0) : ""}</td>
-          <td class="ltr" style="width:42px;">${s.name ? esc(s.hours || "0:00") : ""}</td>
-          <td class="txt-r">${esc(w.name || "")}${w.note ? `<div class="pre" style="font-size:8.5px;color:#4b5563;">${esc(w.note)}</div>` : ""}</td>
-          <td style="width:32px;">${w.name ? toFa(w.count || 0) : ""}</td>
-          <td class="ltr" style="width:42px;">${w.name ? esc(w.hours || "0:00") : ""}</td>
-        </tr>`);
-      }
-
-      const testRows = (data.tests||[]).length
-        ? data.tests.map((t,i) => `<tr><td class="of-col-idx">${toFa(i+1)}</td><td class="txt-r">${esc(t.title)}</td><td class="txt-r">${esc(t.location)}</td></tr>`).join("")
-        : `<tr><td colspan="3" style="height:24px;color:#9ca3af;">—</td></tr>`;
-
-      const incRows = (data.incidents||[]).length
-        ? data.incidents.map((t,i) => `<tr><td class="of-col-idx">${toFa(i+1)}</td><td class="txt-r">${esc(t.person)}</td><td>${esc(t.role)}</td><td>${esc(t.contractor)}</td><td class="txt-r">${esc(t.location)}</td></tr>`).join("")
-        : `<tr><td colspan="5" style="height:24px;color:#9ca3af;">—</td></tr>`;
-
-      const genRows = (data.generalActivities||[]).length
-        ? data.generalActivities.map((g,i) => `<tr>
-            <td class="of-col-idx">${toFa(i+1)}</td><td class="txt-r">${esc(g.desc)}</td>
-            <td>${esc(g.amount)}</td><td>${esc(g.share)}</td><td>${esc(g.unit)}</td>
-            <td class="txt-r">${esc(g.location)}</td><td>${esc(g.dailyVol)}</td><td>${esc(g.doneSoFar)}</td><td>${esc(g.percent)}</td>
-          </tr>`).join("")
-        : `<tr><td colspan="9" style="height:24px;color:#9ca3af;">—</td></tr>`;
-
-      const visRows = (data.visitors||[]).length
-        ? data.visitors.map((v,i) => `<tr><td class="of-col-idx">${toFa(i+1)}</td><td class="txt-r">${esc(v.name)}</td><td class="txt-r">${esc(v.role)}</td></tr>`).join("")
-        : `<tr><td colspan="3" style="height:24px;color:#9ca3af;">—</td></tr>`;
-
+      const genActs = data.generalActivities || [];
+      const tests = data.tests || [];
+      const incs = data.incidents || [];
+      const visitors = data.visitors || [];
       const photos = data.photos || [];
+
+      const fullDate = [m.weekday, m.date].filter(Boolean).join(" ") || "—";
+      const tempText = (m.tempMin || m.tempMax) ? `${m.tempMin ? toFa(m.tempMin) + "°" : "—"} تا ${m.tempMax ? toFa(m.tempMax) + "°" : "—"}` : "—";
+      const hoursText = (m.startTime || m.endTime) ? `${m.startTime || "—"} تا ${m.endTime || "—"}` : "—";
+
+      const activitiesHtml = acts.length
+        ? `<div class="${acts.length > 10 ? "ex-section-flow" : "ex-section"}">
+            <h2 class="ex-section-title">فعالیت‌های انجام شده در روز جاری <span>${toFa(acts.length)} مورد</span></h2>
+            <ul class="ex-act-list">
+              ${acts.map((a, i) => `<li class="ex-act-item"><span class="ex-act-num">${toFa(i+1)}</span><div class="pre" style="flex:1;">${esc(a.text)}</div></li>`).join("")}
+            </ul>
+          </div>`
+        : "";
+
+      const renderPersonTable = (title, rows, total) => {
+        if (!rows.length) return "";
+        return `<div class="ex-section">
+          <h2 class="ex-section-title">${title} <span>جمع: ${toFa(total)} نفر</span></h2>
+          <table class="ex-table">
+            <thead><tr><th>سمت / رسته</th><th class="c" style="width:46px;">نفر</th><th class="c" style="width:54px;">ساعت</th></tr></thead>
+            <tbody>
+              ${rows.map((r) => `<tr>
+                <td><strong>${esc(r.name)}</strong>${r.note ? `<div class="pre" style="font-size:9.5px;color:#52525b;margin-top:2px;">${esc(r.note)}</div>` : ""}</td>
+                <td class="c">${toFa(r.count || 0)}</td>
+                <td class="c ltr">${esc(r.hours || "0:00")}</td>
+              </tr>`).join("")}
+              <tr class="total-row"><td>جمع کل</td><td class="c">${toFa(total)}</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>`;
+      };
+
+      const personnelHtml = (staffActive.length || wfActive.length)
+        ? `<div class="${staffActive.length && wfActive.length ? "ex-two-col" : ""}">
+            ${renderPersonTable("نیروی انسانی کادر", staffActive, staffTotal)}
+            ${renderPersonTable("نیروی انسانی کارگاهی", wfActive, wfTotal)}
+          </div>`
+        : "";
+
+      const machHtml = machActive.length
+        ? `<div class="ex-section">
+            <h2 class="ex-section-title">ماشین‌آلات و تجهیزات <span>جمع: ${toFa(machTotal)} دستگاه</span></h2>
+            <table class="ex-table">
+              <thead><tr><th class="idx">ردیف</th><th>ماشین‌آلات</th><th class="c" style="width:46px;">تعداد</th><th class="c" style="width:56px;">ساعت</th><th>توضیحات / کسر کارکرد</th></tr></thead>
+              <tbody>
+                ${machActive.map((x, i) => {
+                  const extra = [x.note, x.defect ? `نقص فنی: ${x.defect}` : "", x.noWork ? `نبود کار: ${x.noWork}` : ""].filter(Boolean).join(" | ");
+                  return `<tr><td class="idx">${toFa(i+1)}</td><td>${esc(x.name)}</td><td class="c">${toFa(x.count || 0)}</td><td class="c ltr">${esc(x.hours || "0:00")}</td><td class="pre">${esc(extra || "—")}</td></tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`
+        : "";
+
+      const matHtml = mats.length
+        ? `<div class="ex-section">
+            <h2 class="ex-section-title">مصالح و ابزارآلات وارده و مصرفی <span>${toFa(mats.length)} مورد</span></h2>
+            <table class="ex-table">
+              <thead><tr><th class="idx">ردیف</th><th>شرح</th><th class="c" style="width:58px;">واحد</th><th class="c" style="width:68px;">ورودی</th><th class="c" style="width:68px;">مصرفی</th><th>توضیحات</th></tr></thead>
+              <tbody>
+                ${mats.map((x,i) => `<tr><td class="idx">${toFa(i+1)}</td><td>${esc(x.desc)}</td><td class="c">${esc(x.unit)}</td><td class="c">${esc(x.incoming)}</td><td class="c">${esc(x.used)}</td><td class="pre">${esc(x.note)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`
+        : "";
+
+      const hasProg = ["A","B","basement"].some((b) => Object.entries(data.progress?.[b] || {}).some(([k,v]) => v && (k !== "structure" || v !== "100%")));
+      const progHtml = hasProg
+        ? `<div class="ex-section">
+            <h2 class="ex-section-title">درصد پیشرفت بلوک‌ها</h2>
+            <table class="ex-table">
+              <thead><tr><th style="width:68px;">بلوک</th>${PROGRESS_FIELDS.map((f) => `<th class="c" style="font-size:9px;">${f.label}</th>`).join("")}</tr></thead>
+              <tbody>
+                ${[["A","A"],["B","B"],["basement","زیرزمین"]].map(([k,lbl]) => `<tr><td><strong>${lbl}</strong></td>${PROGRESS_FIELDS.map((f) => `<td class="c ltr">${esc(data.progress?.[k]?.[f.key] || "—")}</td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`
+        : "";
+
+      const genHtml = genActs.length
+        ? `<div class="ex-section">
+            <h2 class="ex-section-title">اطلاعات عمومی فعالیت‌ها</h2>
+            <table class="ex-table">
+              <thead><tr><th class="idx">ردیف</th><th>شرح عملیات</th><th class="c">میزان</th><th class="c">واحد</th><th>موقعیت</th><th class="c">روزانه</th><th class="c">تاکنون</th><th class="c">پیشرفت</th></tr></thead>
+              <tbody>
+                ${genActs.map((g,i) => `<tr><td class="idx">${toFa(i+1)}</td><td>${esc(g.desc)}</td><td class="c">${esc(g.amount)}</td><td class="c">${esc(g.unit)}</td><td>${esc(g.location)}</td><td class="c">${esc(g.dailyVol)}</td><td class="c">${esc(g.doneSoFar)}</td><td class="c ltr">${esc(g.percent)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`
+        : "";
+
+      const testsHtml = tests.length
+        ? `<div class="ex-section">
+            <h2 class="ex-section-title">آزمایش‌های انجام شده</h2>
+            <table class="ex-table">
+              <thead><tr><th class="idx">ردیف</th><th>عنوان آزمایش</th><th>موقعیت</th></tr></thead>
+              <tbody>${tests.map((t,i) => `<tr><td class="idx">${toFa(i+1)}</td><td>${esc(t.title)}</td><td>${esc(t.location)}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>`
+        : "";
+
+      const incHtml = incs.length
+        ? `<div class="ex-section">
+            <h2 class="ex-section-title" style="border-right-color:#dc2626;">حوادث رخداده</h2>
+            <table class="ex-table">
+              <thead><tr><th class="idx">ردیف</th><th>فرد حادثه‌دیده</th><th>سمت</th><th>پیمانکار</th><th>محل</th></tr></thead>
+              <tbody>${incs.map((t,i) => `<tr><td class="idx">${toFa(i+1)}</td><td>${esc(t.person)}</td><td>${esc(t.role)}</td><td>${esc(t.contractor)}</td><td>${esc(t.location)}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>`
+        : "";
+
+      const visHtml = visitors.length
+        ? `<div class="ex-section">
+            <h2 class="ex-section-title">بازدیدکنندگان</h2>
+            <table class="ex-table">
+              <thead><tr><th class="idx">ردیف</th><th>نام و نام خانوادگی</th><th>سمت</th></tr></thead>
+              <tbody>${visitors.map((v,i) => `<tr><td class="idx">${toFa(i+1)}</td><td>${esc(v.name)}</td><td>${esc(v.role)}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>`
+        : "";
+
+      const safetyQualityHtml = `<div class="ex-two-col">
+        <div class="ex-section" style="margin-bottom:0;">
+          <h2 class="ex-section-title">وضعیت ایمنی کارگاه</h2>
+          ${(data.safetyNotes||"").trim()
+            ? `<div class="ex-note-box">${esc(data.safetyNotes)}</div>`
+            : `<span class="ex-ok-pill">✓ موارد ایمنی رعایت شده است</span>`}
+        </div>
+        <div class="ex-section" style="margin-bottom:0;">
+          <h2 class="ex-section-title">کیفیت و مشخصات فنی</h2>
+          ${(data.qualityNotes||"").trim()
+            ? `<div class="ex-note-box">${esc(data.qualityNotes)}</div>`
+            : `<span class="ex-ok-pill">✓ کیفیت و مشخصات فنی رعایت شده است</span>`}
+        </div>
+      </div>`;
+
+      const solutionsHtml = (data.solutions||"").trim()
+        ? `<div class="ex-section"><h2 class="ex-section-title">راهکار جهت رفع مشکلات</h2><div class="ex-note-box">${esc(data.solutions)}</div></div>` : "";
+      const miscHtml = (data.miscNotes||"").trim()
+        ? `<div class="ex-section"><h2 class="ex-section-title">متفرقه و توضیحات</h2><div class="ex-note-box">${esc(data.miscNotes)}</div></div>` : "";
+
       const photosHtml = photos.length
-        ? `<div class="${photos.length > 6 ? "of-block-flow" : "of-block"}">
-            <div class="of-block-title">تصاویر گزارش</div>
-            <div class="of-photos-grid">
-              ${photos.map((p) => `<figure class="of-photo-card" style="margin:0;">
-                <img src="${p.dataUrl}" alt="${esc(p.caption || "تصویر")}" />
-                ${p.caption ? `<figcaption class="of-photo-cap">${esc(p.caption)}</figcaption>` : ""}
+        ? `<div class="${photos.length > 4 ? "ex-section-flow" : "ex-section"}">
+            <h2 class="ex-section-title">تصاویر گزارش <span>${toFa(photos.length)} عکس</span></h2>
+            <div class="ex-photos">
+              ${photos.map((p) => `<figure class="ex-photo-card">
+                <img src="${p.dataUrl}" alt="${esc(p.caption || "تصویر گزارش")}" />
+                ${p.caption ? `<figcaption class="ex-photo-cap">${esc(p.caption)}</figcaption>` : ""}
               </figure>`).join("")}
             </div>
           </div>`
         : "";
 
       printReportEl.innerHTML = `
-        <div class="of-block" style="margin-top:0;">
-          <h1 class="of-title">گزارش روزانه کارگاهی</h1>
-          <table class="of-table">
-            <tbody>
-              <tr>
-                <td class="bg-g" style="width:68px;">پروژه:</td>
-                <td style="width:185px;font-weight:700;">${esc(m.project)}</td>
-                <td class="bg-g" style="width:68px;">شماره گزارش:</td>
-                <td class="bg-y ltr" style="width:82px;">${esc(m.reportNo)}</td>
-                <td rowspan="2" colspan="2" class="bg-g">ساعت کاری کارگاه</td>
-                <td rowspan="2" colspan="2" class="bg-g">دما (سانتیگراد)</td>
-                <td class="bg-g" style="width:68px;">وضعیت جوی:</td>
-                <td style="width:85px;font-weight:700;">${esc(m.weather)}</td>
-                <td rowspan="4" style="width:92px;">${m.logo ? `<img src="${m.logo}" class="of-logo" alt="لوگو" />` : ""}</td>
-              </tr>
-              <tr>
-                <td class="bg-g">کارفرما:</td>
-                <td>${esc(m.employer)}</td>
-                <td class="bg-g">ماه:</td>
-                <td>${esc(m.month)}</td>
-                <td rowspan="3" class="bg-g">وضعیت زمین:</td>
-                <td rowspan="3" style="font-weight:700;">${esc(m.ground)}</td>
-              </tr>
-              <tr>
-                <td class="bg-g">نظارت:</td>
-                <td>${esc(m.consultant)}</td>
-                <td class="bg-g">روز:</td>
-                <td class="${m.weekday === "جمعه" ? "bg-red-txt" : ""}" style="font-weight:700;">${esc(m.weekday)}</td>
-                <td class="bg-g" style="width:46px;">شروع</td>
-                <td class="bg-g" style="width:46px;">خاتمه</td>
-                <td class="bg-g" style="width:46px;">حداکثر</td>
-                <td class="bg-g" style="width:46px;">حداقل</td>
-              </tr>
-              <tr>
-                <td class="bg-g">پیمانکار:</td>
-                <td>${esc(m.contractor)}</td>
-                <td class="bg-g">تاریخ:</td>
-                <td class="ltr">${esc(m.date)}</td>
-                <td class="ltr">${esc(m.startTime)}</td>
-                <td class="ltr">${esc(m.endTime)}</td>
-                <td class="ltr">${esc(m.tempMax)}</td>
-                <td class="ltr">${esc(m.tempMin)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="of-block">
-          <div class="of-block-title">فعالیت‌های انجام شده در روز جاری</div>
-          <table class="of-table">
-            <thead>
-              <tr><th class="bg-y of-col-idx">ردیف</th><th class="bg-y">شرح</th><th class="bg-y of-col-idx">ردیف</th><th class="bg-y">شرح</th></tr>
-            </thead>
-            <tbody>${actRows.join("")}</tbody>
-          </table>
-        </div>
-
-        <div class="of-block">
-          <div class="of-block-title">درصد پیشرفت بلوک‌ها</div>
-          <table class="of-table">
-            <thead>
-              <tr><th class="bg-y" style="width:66px;">بلوک</th>${PROGRESS_FIELDS.map((f) => `<th class="bg-y">${f.label}</th>`).join("")}</tr>
-            </thead>
-            <tbody>${progRows}</tbody>
-          </table>
-        </div>
-
-        <div class="of-two-col">
-          <div>
-            <div class="of-block-title">ماشین‌آلات</div>
-            <table class="of-table">
-              <thead>
-                <tr>
-                  <th class="bg-y of-col-idx" rowspan="2">ردیف</th>
-                  <th class="bg-y" rowspan="2">ماشین‌آلات</th>
-                  <th class="bg-y" rowspan="2" style="width:34px;">تعداد</th>
-                  <th class="bg-y" colspan="2">کارکرد روزانه</th>
-                  <th class="bg-y" colspan="2">دلایل کسر کارکرد</th>
-                </tr>
-                <tr>
-                  <th class="bg-y" style="width:44px;">ساعت</th>
-                  <th class="bg-y">توضیحات</th>
-                  <th class="bg-y">نقص فنی</th>
-                  <th class="bg-y">نبود کار</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${machRows}
-                <tr class="bg-g"><td colspan="2">جمع ماشین‌آلات</td><td>${toFa(machTotal)}</td><td colspan="4"></td></tr>
-              </tbody>
-            </table>
+        <header class="ex-header">
+          ${m.logo ? `<img src="${m.logo}" class="ex-logo" alt="لوگو" />` : ""}
+          <div class="ex-header-main">
+            <h1 class="ex-title">گزارش روزانه کارگاهی</h1>
+            <p class="ex-subtitle">${esc(m.project || "")}${m.employer ? ` — ${esc(m.employer)}` : ""}</p>
           </div>
-
-          <div>
-            <div class="of-block-title">نیروی انسانی</div>
-            <table class="of-table">
-              <thead>
-                <tr>
-                  <th class="bg-y">نیروی کادر</th><th class="bg-y" style="width:32px;">نفر</th><th class="bg-y" style="width:42px;">ساعت</th>
-                  <th class="bg-y">نیروی کارگاهی</th><th class="bg-y" style="width:32px;">نفر</th><th class="bg-y" style="width:42px;">ساعت</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${pRows.join("")}
-                <tr class="bg-g">
-                  <td>جمع کل پرسنل</td><td>${toFa(staffTotal)}</td><td></td>
-                  <td>جمع کل پرسنل کارگاه</td><td>${toFa(wfTotal)}</td><td></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="ex-header-badge">
+            <span class="dt">${esc(fullDate)}</span>
+            ${m.reportNo ? `<span class="rn">No: ${esc(m.reportNo)}</span>` : ""}
           </div>
+        </header>
+
+        <div class="ex-meta-grid">
+          <div class="ex-meta-item"><span>نظارت</span><strong>${esc(m.consultant || "—")}</strong></div>
+          <div class="ex-meta-item"><span>پیمانکار</span><strong>${esc(m.contractor || "—")}</strong></div>
+          <div class="ex-meta-item"><span>ساعت کاری</span><strong style="direction:ltr;display:inline-block;">${esc(hoursText)}</strong></div>
+          <div class="ex-meta-item"><span>وضعیت جوی</span><strong>${esc(m.weather || "—")}</strong></div>
+          <div class="ex-meta-item"><span>وضعیت زمین</span><strong>${esc(m.ground || "—")}</strong></div>
+          <div class="ex-meta-item"><span>دما (حداقل / حداکثر)</span><strong>${esc(tempText)}</strong></div>
         </div>
 
-        <div class="of-block">
-          <div class="of-block-title">مصالح و ابزارآلات وارده و مصرفی به کارگاه</div>
-          <table class="of-table">
-            <thead>
-              <tr><th class="bg-y">شرح</th><th class="bg-y" style="width:60px;">واحد</th><th class="bg-y" style="width:80px;">ورودی امروز</th><th class="bg-y" style="width:80px;">مصرفی</th><th class="bg-y">توضیحات</th></tr>
-            </thead>
-            <tbody>${matRows}</tbody>
-          </table>
+        <div class="ex-kpi-row">
+          <div class="ex-kpi"><div class="num">${toFa(staffTotal + wfTotal)}</div><div class="lbl">کل پرسنل</div></div>
+          <div class="ex-kpi"><div class="num">${toFa(acts.length)}</div><div class="lbl">فعالیت ثبت‌شده</div></div>
+          <div class="ex-kpi"><div class="num">${toFa(machTotal)}</div><div class="lbl">ماشین‌آلات فعال</div></div>
+          <div class="ex-kpi"><div class="num">${toFa(photos.length)}</div><div class="lbl">تصاویر گزارش</div></div>
         </div>
 
-        <div class="of-two-col">
-          <div>
-            <div class="of-block-title">آزمایش‌های انجام گرفته در روز جاری</div>
-            <table class="of-table">
-              <thead><tr><th class="bg-y of-col-idx">ردیف</th><th class="bg-y">عنوان آزمایش</th><th class="bg-y">موقعیت انجام آزمایش</th></tr></thead>
-              <tbody>${testRows}</tbody>
-            </table>
-          </div>
-          <div>
-            <div class="of-block-title" style="background:#dc2626 !important;color:#fff;">حوادث رخداده</div>
-            <table class="of-table">
-              <thead><tr><th class="bg-y of-col-idx">ردیف</th><th class="bg-y">فرد حادثه‌دیده</th><th class="bg-y">سمت</th><th class="bg-y">پیمانکار</th><th class="bg-y">محل حادثه</th></tr></thead>
-              <tbody>${incRows}</tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="of-block">
-          <div class="of-block-title">اطلاعات عمومی فعالیت‌ها</div>
-          <table class="of-table">
-            <thead>
-              <tr>
-                <th class="bg-y of-col-idx">ردیف</th><th class="bg-y">شرح عملیات</th><th class="bg-y">میزان</th>
-                <th class="bg-y">سهم</th><th class="bg-y">واحد</th><th class="bg-y">موقعیت</th>
-                <th class="bg-y">حجم روزانه</th><th class="bg-y">انجام شده تاکنون</th><th class="bg-y">درصد پیشرفت</th>
-              </tr>
-            </thead>
-            <tbody>${genRows}</tbody>
-          </table>
-        </div>
-
-        <div class="of-three-col">
-          <div>
-            <div class="of-block-title">بازدیدکنندگان</div>
-            <table class="of-table">
-              <thead><tr><th class="bg-y of-col-idx">ردیف</th><th class="bg-y">نام و نام خانوادگی</th><th class="bg-y">سمت</th></tr></thead>
-              <tbody>${visRows}</tbody>
-            </table>
-          </div>
-          <div>
-            <div class="of-block-title">عدم رعایت ایمنی / کیفیت کار</div>
-            <table class="of-table">
-              <tbody>
-                <tr><td class="bg-y" style="font-size:9.5px;">ایمنی (در صورت خالی بودن رعایت شده است)</td></tr>
-                <tr><td class="txt-r pre" style="min-height:28px;height:28px;">${esc(data.safetyNotes)}</td></tr>
-                <tr><td class="bg-y" style="font-size:9.5px;">کیفیت و مشخصات فنی (در صورت خالی بودن رعایت شده است)</td></tr>
-                <tr><td class="txt-r pre" style="min-height:28px;height:28px;">${esc(data.qualityNotes)}</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div>
-            <div class="of-block-title">راهکار جهت رفع مشکلات / متفرقه</div>
-            <table class="of-table">
-              <tbody>
-                <tr><td class="txt-r pre" style="height:44px;vertical-align:top;">${esc(data.solutions)}</td></tr>
-                <tr><td class="bg-y" style="font-size:9.5px;">متفرقه</td></tr>
-                <tr><td class="txt-r pre" style="height:44px;vertical-align:top;">${esc(data.miscNotes)}</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
+        ${personnelHtml}
+        ${activitiesHtml}
+        ${genHtml}
         ${photosHtml}
+        ${matHtml}
+        ${progHtml}
+        ${machHtml}
+        ${testsHtml}
+        ${incHtml}
+        ${visHtml}
+        ${safetyQualityHtml}
+        ${solutionsHtml}
+        ${miscHtml}
 
-        <div class="of-sign-grid">
-          <div class="of-sign-cell"><div>نام و نام خانوادگی / امضا</div><div class="of-sign-name"></div></div>
-          <div class="of-sign-cell"><div>سرپرست کارگاه</div><div class="of-sign-name">${esc(m.siteManager)}</div></div>
-          <div class="of-sign-cell"><div>سرپرست نظارت</div><div class="of-sign-name">${esc(m.supervisor)}</div></div>
+        <div class="ex-sign-row">
+          <div class="ex-sign-box">
+            <div class="ex-sign-role">سرپرست کارگاه</div>
+            <div class="ex-sign-name">${esc(m.siteManager || "")}</div>
+          </div>
+          <div class="ex-sign-box">
+            <div class="ex-sign-role">سرپرست نظارت</div>
+            <div class="ex-sign-name">${esc(m.supervisor || "")}</div>
+          </div>
         </div>
       `;
     };
@@ -2023,24 +2129,25 @@
     document.getElementById("closeMenuBtn").onclick = () => menuDialog.close();
     menuDialog.addEventListener("click", (e) => { if (e.target === menuDialog) menuDialog.close(); });
 
-    const startFreshDay = () => {
+    const startFreshDay = async () => {
       activeArchiveId = null;
-      const keep = { ...state.meta };
-      state = createDefaultState();
-      state.meta = {
-        ...keep,
-        reportNo: "",
-        month: getTodayMonth(),
-        weekday: getTodayWeekday(),
-        date: getTodayJalali(),
-        tempMax: "", tempMin: "", weather: "", ground: "",
-      };
+      state = await buildFreshFromTemplate();
       renderAll();
       scheduleSave();
       showToast("فرم برای گزارش روز جدید آماده شد");
     };
 
-    document.getElementById("newReportBtn").onclick = () => { startFreshDay(); menuDialog.close(); };
+    document.getElementById("newReportBtn").onclick = async () => { await startFreshDay(); menuDialog.close(); };
+
+    document.getElementById("saveDefaultBtn").onclick = async () => {
+      try {
+        await saveDefaultTemplate(state);
+        menuDialog.close();
+        showToast("مقادیر فعلی به عنوان پیش‌فرض ذخیره شد");
+      } catch {
+        showToast("ذخیره پیش‌فرض انجام نشد");
+      }
+    };
 
     document.getElementById("exportBackupBtn").onclick = async () => {
       try {
@@ -2117,7 +2224,7 @@
         clearTimeout(resetTimer); resetTimer = setTimeout(disarmReset, 4000); return;
       }
       disarmReset(); clearTimeout(saveTimer); activeArchiveId = null;
-      state = createDefaultState(); renderAll();
+      state = await buildFreshFromTemplate(); renderAll();
       try { await saveCurrent(state); saveStatusText.textContent = "ذخیره شد"; } catch {}
       menuDialog.close(); showToast("بازنشانی انجام شد");
     };
