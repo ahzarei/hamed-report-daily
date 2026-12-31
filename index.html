@@ -291,118 +291,130 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Modern Executive A4 Portrait PDF Report */
-    .print-report { display: none; background: #fff; color: #18181b; }
+    /* Formal Official Supervision Report (A4 Portrait) */
+    .print-report { display: none; background: #fff; color: #111827; }
     body.preview-mode .app-shell { display: none; }
     body.preview-mode .print-report {
       display: block; width: min(96vw, 820px); margin: 14px auto 116px;
-      padding: 26px 28px; border: 1px solid var(--border); border-radius: 12px;
+      padding: 24px 26px; border: 1px solid var(--border); border-radius: 6px;
       box-shadow: 0 8px 30px rgba(0,0,0,0.08);
     }
-    .ex-header {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding-bottom: 12px; border-bottom: 2.5px solid #18181b; margin-bottom: 14px;
+
+    .fm-frame {
+      border: 1.8px solid #111827;
+      padding: 12px 14px;
+    }
+
+    .fm-header {
+      border-bottom: 2px solid #111827;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
       break-inside: avoid; page-break-inside: avoid;
     }
-    .ex-title { margin: 0 0 3px; font-size: 16.5px; font-weight: 700; color: #18181b; line-height: 1.4; }
-    .ex-sub { margin: 0; font-size: 12px; color: #52525b; }
-    .ex-badge {
-      background: #18181b !important; color: #fff !important;
+    .fm-header-right { font-size: 10.5px; line-height: 1.7; color: #1f2937; text-align: right; }
+    .fm-header-center { text-align: center; }
+    .fm-bismillah { font-size: 10px; color: #4b5563; margin-bottom: 2px; }
+    .fm-title { margin: 0; font-size: 15.5px; font-weight: 700; color: #111827; line-height: 1.45; }
+    .fm-subtitle { margin: 2px 0 0; font-size: 11px; color: #374151; font-weight: 600; }
+    .fm-header-left {
+      font-size: 10.5px; line-height: 1.8; color: #111827;
+      border: 1px solid #374151; padding: 5px 9px; background: #f3f4f6 !important;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      border-radius: 8px; padding: 8px 12px; text-align: center; min-width: 128px; flex-shrink: 0;
+      justify-self: end; min-width: 150px;
     }
-    .ex-badge .dt { font-size: 12px; font-weight: 700; display: block; }
-    .ex-badge .rn { font-size: 10.5px; color: #d4d4d8; margin-top: 2px; display: block; direction: ltr; }
+    .fm-header-left div { display: flex; justify-content: space-between; gap: 10px; }
+    .fm-header-left strong { font-variant-numeric: tabular-nums; }
 
-    .ex-meta {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    .fm-meta-table {
+      width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 12px;
       break-inside: avoid; page-break-inside: avoid;
     }
-    .ex-meta-item {
-      border: 1px solid #e4e4e7; background: #fafafa !important;
-      -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      border-radius: 7px; padding: 6px 9px; font-size: 11px;
+    .fm-meta-table th, .fm-meta-table td {
+      border: 1px solid #374151; padding: 5px 7px; text-align: center;
     }
-    .ex-meta-item span { display: block; color: #71717a; font-size: 9.5px; }
-    .ex-meta-item strong { color: #18181b; font-weight: 600; }
+    .fm-meta-table th {
+      background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      font-weight: 700; color: #111827;
+    }
 
-    .ex-kpis {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 15px;
-      break-inside: avoid; page-break-inside: avoid;
-    }
-    .ex-kpi {
-      border: 1px solid #e4e4e7; border-top: 3px solid #18181b;
-      border-radius: 7px; padding: 7px 10px; text-align: center;
-    }
-    .ex-kpi .n { font-size: 16px; font-weight: 700; }
-    .ex-kpi .l { font-size: 10px; color: #71717a; }
-
-    .ex-section { margin-bottom: 14px; break-inside: avoid; page-break-inside: avoid; }
-    .ex-section-flow { margin-bottom: 14px; break-inside: auto; page-break-inside: auto; }
+    .ex-section { margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }
+    .ex-section-flow { margin-bottom: 12px; break-inside: auto; page-break-inside: auto; }
     .ex-title-bar {
-      margin: 0 0 7px; font-size: 12.5px; font-weight: 700; color: #18181b;
+      margin: 0; font-size: 11.5px; font-weight: 700; color: #111827;
+      background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      border: 1px solid #374151; border-bottom: 0; padding: 4px 9px;
       display: flex; align-items: center; justify-content: space-between;
-      border-right: 3px solid #eab308; padding-right: 8px;
       break-after: avoid; page-break-after: avoid;
     }
-    .ex-title-bar span { font-size: 10.5px; font-weight: 500; color: #71717a; }
+    .ex-title-bar span { font-size: 10px; font-weight: 600; color: #374151; }
 
-    .ex-table { width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.45; }
+    .ex-table { width: 100%; border-collapse: collapse; font-size: 10.5px; line-height: 1.45; }
     .ex-table thead { display: table-header-group; }
     .ex-table tr { break-inside: avoid; page-break-inside: avoid; }
-    .ex-table th, .ex-table td { border: 1px solid #e4e4e7; padding: 5px 8px; text-align: right; vertical-align: top; }
-    .ex-table th { background: #f4f4f5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 600; }
+    .ex-table th, .ex-table td { border: 1px solid #374151; padding: 5px 7px; text-align: right; vertical-align: top; }
+    .ex-table th {
+      background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      font-weight: 700; color: #111827;
+    }
     .ex-table .c { text-align: center; }
     .ex-table .pre { white-space: pre-wrap; }
-    .ex-table .total-row td { background: #f4f4f5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
+    .ex-table .total-row td {
+      background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      font-weight: 700;
+    }
 
     .ex-note {
-      border: 1px solid #e4e4e7; border-radius: 7px; padding: 8px 11px;
-      font-size: 11.5px; line-height: 1.65; white-space: pre-wrap;
-      background: #fafafa !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      border: 1px solid #374151; padding: 8px 10px;
+      font-size: 11px; line-height: 1.7; white-space: pre-wrap;
+      background: #fff; min-height: 36px;
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    .fm-safety-box {
+      border: 1px solid #374151; padding: 7px 10px;
       break-inside: avoid; page-break-inside: avoid;
     }
     .ex-pill-ok {
-      display: inline-block; background: #ecfdf5 !important; color: #047857 !important;
-      border: 1px solid #a7f3d0; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+      display: inline-block; color: #065f46; font-size: 11px; font-weight: 700;
     }
     .ex-pill-bad {
-      display: inline-block; background: #fef2f2 !important; color: #991b1b !important;
-      border: 1px solid #fca5a5; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+      display: inline-block; color: #991b1b; font-size: 11px; font-weight: 700;
     }
 
-    .ex-act-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
-    .ex-act-item {
-      display: flex; gap: 8px; align-items: flex-start; border: 1px solid #e4e4e7;
-      border-radius: 7px; padding: 6px 9px; font-size: 11.5px; line-height: 1.55;
-      break-inside: avoid; page-break-inside: avoid;
+    .ex-photos {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+      border: 1px solid #374151; padding: 9px;
     }
-    .ex-act-num {
-      background: #f4f4f5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      font-size: 10px; font-weight: 700; min-width: 22px; height: 20px;
-      border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-
-    .ex-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .ex-photo-card {
-      border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden; margin: 0;
+      border: 1px solid #6b7280; overflow: hidden; margin: 0;
       break-inside: avoid; page-break-inside: avoid;
     }
-    .ex-photo-card img { width: 100%; height: 185px; object-fit: cover; display: block; }
-    .ex-photo-cap { padding: 5px 8px; font-size: 10.5px; border-top: 1px solid #e4e4e7; white-space: pre-wrap; }
+    .ex-photo-card img { width: 100%; height: 180px; object-fit: cover; display: block; }
+    .ex-photo-cap { padding: 4px 7px; font-size: 10px; border-top: 1px solid #6b7280; white-space: pre-wrap; }
+
+    .fm-closing {
+      margin: 14px 0 10px; font-size: 11px; font-weight: 500; color: #1f2937;
+      text-align: right; break-inside: avoid; page-break-inside: avoid;
+    }
 
     .ex-sign {
-      margin-top: 22px; display: flex; justify-content: flex-end;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
       break-inside: avoid; page-break-inside: avoid;
     }
     .ex-sign-box {
-      border: 1px solid #e4e4e7; border-radius: 8px; padding: 10px 18px;
-      text-align: center; min-width: 210px;
+      border: 1px solid #374151; padding: 8px 14px; text-align: center; min-height: 78px;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .ex-sign-role { font-size: 11px; font-weight: 700; }
-    .ex-sign-line { margin-top: 30px; border-top: 1px dashed #a1a1aa; padding-top: 4px; font-size: 10.5px; color: #52525b; }
+    .ex-sign-role { font-size: 11px; font-weight: 700; color: #111827; }
+    .ex-sign-line { border-top: 1px dotted #6b7280; padding-top: 4px; font-size: 10px; color: #4b5563; }
+
+    .fm-footer {
+      margin-top: 10px; padding-top: 6px; border-top: 1px solid #d1d5db;
+      display: flex; justify-content: space-between; font-size: 9.5px; color: #6b7280;
+    }
 
     @page { size: A4 portrait; margin: 0; }
     @media print {
@@ -411,7 +423,7 @@
       .no-print { display: none !important; }
       .print-report {
         display: block !important; width: auto !important; max-width: none !important;
-        margin: 0 !important; padding: 11mm 12mm !important; border: 0 !important; box-shadow: none !important;
+        margin: 0 !important; padding: 9mm 10mm !important; border: 0 !important; box-shadow: none !important;
       }
     }
   </style>
@@ -1119,12 +1131,13 @@
 
     const buildPDF = (data = state) => {
       const m = data.meta || {};
-      const fullDate = [m.weekday, m.date].filter(Boolean).join(" ") || "—";
       const hours = (m.startTime || m.endTime) ? `${m.startTime || "—"} تا ${m.endTime || "—"}` : "—";
       const temp = (m.tempMin || m.tempMax) ? `${m.tempMin ? toFa(m.tempMin)+"°" : "—"} تا ${m.tempMax ? toFa(m.tempMax)+"°" : "—"}` : "—";
 
       const staffRows = (data.staff||[]).filter((s) => s.status);
       const presentCnt = staffRows.filter((s) => s.status === "present").length;
+      const absentCnt = staffRows.filter((s) => s.status === "absent").length;
+      const leaveCnt = staffRows.filter((s) => s.status === "leave").length;
       const contractorsAll = data.contractors || [];
       const workersTotal = contractorsAll.reduce((s,c) => s + (Number(c.count)||0), 0);
       const contractorsShown = contractorsAll.filter((c) => (Number(c.count)||0) > 0 || (c.note||"").trim());
@@ -1132,12 +1145,16 @@
       const mats = data.materials || [];
       const photos = data.photos || [];
 
+      let secNo = 0;
+      const nextNo = () => toFa(++secNo);
+
       const staffHtml = staffRows.length
         ? `<div class="ex-section">
-            <h2 class="ex-title-bar">حضور عوامل اجرایی <span>حاضر: ${toFa(presentCnt)} از ${toFa(staffRows.length)}</span></h2>
+            <h2 class="ex-title-bar">${nextNo()}- حضور عوامل اجرایی <span>حاضر: ${toFa(presentCnt)} | غایب: ${toFa(absentCnt)} | مرخصی: ${toFa(leaveCnt)}</span></h2>
             <table class="ex-table">
-              <thead><tr><th>سمت</th><th class="c" style="width:65px;">حاضر</th><th class="c" style="width:65px;">غایب</th><th class="c" style="width:65px;">مرخصی</th></tr></thead>
-              <tbody>${staffRows.map((s) => `<tr>
+              <thead><tr><th class="c" style="width:36px;">ردیف</th><th>عنوان سمت</th><th class="c" style="width:62px;">حاضر</th><th class="c" style="width:62px;">غایب</th><th class="c" style="width:62px;">مرخصی</th></tr></thead>
+              <tbody>${staffRows.map((s,i) => `<tr>
+                <td class="c">${toFa(i+1)}</td>
                 <td><strong>${esc(s.name)}</strong></td>
                 <td class="c">${s.status === "present" ? "✓" : ""}</td>
                 <td class="c">${s.status === "absent" ? "✓" : ""}</td>
@@ -1148,91 +1165,121 @@
 
       const contractorsHtml = contractorsShown.length
         ? `<div class="ex-section">
-            <h2 class="ex-title-bar">اکیپ پیمانکاران <span>جمع کل: ${toFa(workersTotal)} نفر</span></h2>
+            <h2 class="ex-title-bar">${nextNo()}- وضعیت اکیپ پیمانکاران <span>جمع کل کارگران: ${toFa(workersTotal)} نفر</span></h2>
             <table class="ex-table">
-              <thead><tr><th style="width:28%;">اکیپ</th><th class="c" style="width:70px;">تعداد کارگر</th><th>توضیحات لازم</th></tr></thead>
+              <thead><tr><th class="c" style="width:36px;">ردیف</th><th style="width:26%;">نام اکیپ</th><th class="c" style="width:68px;">تعداد</th><th>توضیحات لازم</th></tr></thead>
               <tbody>
-                ${contractorsShown.map((c) => `<tr><td><strong>${esc(c.name)}</strong></td><td class="c">${c.count ? toFa(c.count) : "—"}</td><td class="pre">${esc(c.note || "")}</td></tr>`).join("")}
-                <tr class="total-row"><td>جمع کل کارگران</td><td class="c">${toFa(workersTotal)}</td><td></td></tr>
+                ${contractorsShown.map((c,i) => `<tr><td class="c">${toFa(i+1)}</td><td><strong>${esc(c.name)}</strong></td><td class="c">${c.count ? toFa(c.count) : "—"}</td><td class="pre">${esc(c.note || "")}</td></tr>`).join("")}
+                <tr class="total-row"><td colspan="2">جمع کل کارگران مشغول به کار</td><td class="c">${toFa(workersTotal)}</td><td></td></tr>
               </tbody>
             </table>
           </div>` : "";
 
       const actsHtml = acts.length
         ? `<div class="${acts.length > 8 ? "ex-section-flow" : "ex-section"}">
-            <h2 class="ex-title-bar">فعالیت‌های انجام گرفته در زمان نظارت <span>${m.visitTime ? `ساعت بازدید: ${esc(m.visitTime)}` : `${toFa(acts.length)} مورد`}</span></h2>
-            <ul class="ex-act-list">
-              ${acts.map((a,i) => `<li class="ex-act-item"><span class="ex-act-num">${toFa(i+1)}</span><div class="pre" style="flex:1;">${esc(a.text)}</div></li>`).join("")}
-            </ul>
+            <h2 class="ex-title-bar">${nextNo()}- فعالیت‌های انجام گرفته در زمان نظارت <span>${m.visitTime ? `ساعت بازدید: ${esc(m.visitTime)}` : `${toFa(acts.length)} مورد`}</span></h2>
+            <table class="ex-table">
+              <thead><tr><th class="c" style="width:36px;">ردیف</th><th>شرح فعالیت</th></tr></thead>
+              <tbody>${acts.map((a,i) => `<tr><td class="c">${toFa(i+1)}</td><td class="pre">${esc(a.text)}</td></tr>`).join("")}</tbody>
+            </table>
           </div>` : "";
 
       const safetyHtml = (data.safetyOk || (data.safetyNotes||"").trim())
         ? `<div class="ex-section">
-            <h2 class="ex-title-bar">رعایت ایمنی در کارگاه</h2>
-            ${data.safetyOk === "yes" ? `<span class="ex-pill-ok" style="margin-bottom:6px;">✓ ایمنی کارگاه رعایت شده است</span>` : ""}
-            ${data.safetyOk === "no" ? `<span class="ex-pill-bad" style="margin-bottom:6px;">✕ ایمنی کارگاه رعایت نشده است</span>` : ""}
-            ${(data.safetyNotes||"").trim() ? `<div class="ex-note" style="margin-top:6px;">${esc(data.safetyNotes)}</div>` : ""}
+            <h2 class="ex-title-bar">${nextNo()}- وضعیت رعایت ایمنی در کارگاه</h2>
+            <div class="fm-safety-box">
+              ${data.safetyOk === "yes" ? `<div class="ex-pill-ok">✓ رعایت شده است</div>` : ""}
+              ${data.safetyOk === "no" ? `<div class="ex-pill-bad">✕ رعایت نشده است</div>` : ""}
+              ${(data.safetyNotes||"").trim() ? `<div class="pre" style="margin-top:4px;font-size:11px;line-height:1.65;">${esc(data.safetyNotes)}</div>` : ""}
+            </div>
           </div>` : "";
 
       const textBlock = (title, val) => (val||"").trim()
-        ? `<div class="ex-section"><h2 class="ex-title-bar">${title}</h2><div class="ex-note">${esc(val)}</div></div>` : "";
+        ? `<div class="ex-section"><h2 class="ex-title-bar">${nextNo()}- ${title}</h2><div class="ex-note">${esc(val)}</div></div>` : "";
 
       const matsHtml = mats.length
         ? `<div class="ex-section">
-            <h2 class="ex-title-bar">مصالح مورد نیاز برای تهیه <span>${toFa(mats.length)} مورد</span></h2>
+            <h2 class="ex-title-bar">${nextNo()}- مصالح مورد نیاز جهت تهیه <span>${toFa(mats.length)} مورد</span></h2>
             <table class="ex-table">
-              <thead><tr><th class="c" style="width:34px;">ردیف</th><th>نام مصالح</th><th style="width:26%;">مقدار / واحد</th><th>توضیحات</th></tr></thead>
+              <thead><tr><th class="c" style="width:36px;">ردیف</th><th>نام مصالح</th><th style="width:24%;">مقدار / واحد</th><th>توضیحات</th></tr></thead>
               <tbody>${mats.map((x,i) => `<tr><td class="c">${toFa(i+1)}</td><td><strong>${esc(x.desc)}</strong></td><td>${esc(x.qty)}</td><td class="pre">${esc(x.note)}</td></tr>`).join("")}</tbody>
             </table>
           </div>` : "";
 
       const photosHtml = photos.length
         ? `<div class="${photos.length > 4 ? "ex-section-flow" : "ex-section"}">
-            <h2 class="ex-title-bar">تصاویر مربوطه هر قسمت <span>${toFa(photos.length)} عکس</span></h2>
+            <h2 class="ex-title-bar">${nextNo()}- مستندات و تصاویر مربوطه هر قسمت <span>${toFa(photos.length)} تصویر</span></h2>
             <div class="ex-photos">
               ${photos.map((p) => `<figure class="ex-photo-card"><img src="${p.dataUrl}" alt="${esc(p.caption||"تصویر")}" />${p.caption ? `<figcaption class="ex-photo-cap">${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}
             </div>
           </div>` : "";
 
       printReportEl.innerHTML = `
-        <header class="ex-header">
-          <div>
-            <h1 class="ex-title">گزارش روزانه کارگاهی بیمارستان مهربان توسط دستگاه نظارت</h1>
-            <p class="ex-sub">${m.visitTime ? `ساعت بازدید نظارت: ${esc(m.visitTime)}` : "گزارش نظارت روزانه کارگاه"}</p>
+        <div class="fm-frame">
+          <header class="fm-header">
+            <div class="fm-header-right">
+              <div><strong>پروژه:</strong> بیمارستان مهربان</div>
+              <div><strong>مرجع تنظیم:</strong> دستگاه نظارت</div>
+            </div>
+            <div class="fm-header-center">
+              <div class="fm-bismillah">به نام خدا</div>
+              <h1 class="fm-title">گزارش روزانه کارگاهی</h1>
+              <div class="fm-subtitle">بیمارستان مهربان (توسط دستگاه نظارت)</div>
+            </div>
+            <div class="fm-header-left">
+              <div><span>شماره گزارش:</span><strong>${esc(m.reportNo || "—")}</strong></div>
+              <div><span>تاریخ:</span><strong style="direction:ltr;">${esc(m.date || "—")}</strong></div>
+              <div><span>روز هفته:</span><strong>${esc(m.weekday || "—")}</strong></div>
+            </div>
+          </header>
+
+          <table class="fm-meta-table">
+            <thead>
+              <tr>
+                <th>ساعات کاری کارگاه</th>
+                <th>ساعت بازدید</th>
+                <th>دما (حداقل / حداکثر)</th>
+                <th>وضعیت جوی</th>
+                <th>وضعیت زمین</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="direction:ltr;">${esc(hours)}</td>
+                <td style="direction:ltr;">${esc(m.visitTime || "—")}</td>
+                <td>${esc(temp)}</td>
+                <td>${esc(m.weather || "—")}</td>
+                <td>${esc(m.ground || "—")}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          ${staffHtml}
+          ${contractorsHtml}
+          ${actsHtml}
+          ${safetyHtml}
+          ${textBlock("توضیحات ناظر در مورد عدم اجرای صحیح کارگاهی", data.defectNotes)}
+          ${textBlock("توضیحات اضافی", data.extraNotes)}
+          ${textBlock("توضیحات و دستورالعمل‌های کارگاهی روزمره", data.instructions)}
+          ${matsHtml}
+          ${photosHtml}
+
+          <p class="fm-closing">مراتب فوق جهت استحضار و دستور اقدام مقتضی به حضور تقدیم می‌گردد.</p>
+
+          <div class="ex-sign">
+            <div class="ex-sign-box">
+              <div class="ex-sign-role">سرپرست کارگاه / نماینده پیمانکار</div>
+              <div class="ex-sign-line">نام و نام خانوادگی / مهر و امضا</div>
+            </div>
+            <div class="ex-sign-box">
+              <div class="ex-sign-role">دستگاه نظارت</div>
+              <div class="ex-sign-line">نام و نام خانوادگی / مهر و امضا</div>
+            </div>
           </div>
-          <div class="ex-badge">
-            <span class="dt">${esc(fullDate)}</span>
-            ${m.reportNo ? `<span class="rn">No: ${esc(m.reportNo)}</span>` : ""}
-          </div>
-        </header>
 
-        <div class="ex-meta">
-          <div class="ex-meta-item"><span>ساعات کاری</span><strong style="direction:ltr;display:inline-block;">${esc(hours)}</strong></div>
-          <div class="ex-meta-item"><span>دما (حداقل / حداکثر)</span><strong>${esc(temp)}</strong></div>
-          <div class="ex-meta-item"><span>وضعیت جوی / زمین</span><strong>${esc([m.weather, m.ground].filter(Boolean).join(" · ") || "—")}</strong></div>
-        </div>
-
-        <div class="ex-kpis">
-          <div class="ex-kpi"><div class="n">${toFa(presentCnt)}</div><div class="l">عوامل حاضر</div></div>
-          <div class="ex-kpi"><div class="n">${toFa(workersTotal)}</div><div class="l">کل کارگران</div></div>
-          <div class="ex-kpi"><div class="n">${toFa(acts.length)}</div><div class="l">فعالیت ثبت‌شده</div></div>
-          <div class="ex-kpi"><div class="n">${toFa(photos.length)}</div><div class="l">تصاویر</div></div>
-        </div>
-
-        ${staffHtml}
-        ${contractorsHtml}
-        ${actsHtml}
-        ${safetyHtml}
-        ${textBlock("توضیحات ناظر در مورد عدم اجرای صحیح کارگاهی", data.defectNotes)}
-        ${textBlock("توضیحات اضافی", data.extraNotes)}
-        ${textBlock("توضیحات و دستورالعمل‌های کارگاهی روزمره", data.instructions)}
-        ${photosHtml}
-        ${matsHtml}
-
-        <div class="ex-sign">
-          <div class="ex-sign-box">
-            <div class="ex-sign-role">دستگاه نظارت</div>
-            <div class="ex-sign-line">نام و امضا</div>
+          <div class="fm-footer">
+            <span>گزارش روزانه کارگاهی — بیمارستان مهربان</span>
+            <span>تاریخ: ${esc([m.weekday, m.date].filter(Boolean).join(" ") || "—")}</span>
           </div>
         </div>
       `;
