@@ -1,4 +1,4 @@
-const CACHE_NAME = "hamed-report-daily-v11";
+const CACHE_NAME = "hamed-report-daily-v12";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
