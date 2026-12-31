@@ -174,7 +174,22 @@
     }
 
     .tab-panel { display: none; flex-direction: column; gap: 12px; }
-    .tab-panel.active { display: flex; }
+    .tab-panel.active { display: flex; animation: tabFade 0.18s ease; }
+    .tab-panel.slide-next { animation: tabSlideNext 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tab-panel.slide-prev { animation: tabSlidePrev 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes tabFade {
+      from { opacity: 0.4; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes tabSlideNext {
+      from { opacity: 0.4; transform: translateX(-28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes tabSlidePrev {
+      from { opacity: 0.4; transform: translateX(28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
 
     /* Cards & Forms */
     .card {
@@ -1468,16 +1483,66 @@
       return b < 1048576 ? `${toFa((b/1024).toFixed(0))} KB` : `${toFa((b/1048576).toFixed(1))} MB`;
     };
 
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    // Tabs + Telegram-style RTL horizontal swipe
+    const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+    const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
+    let activeTabIndex = Math.max(0, tabBtns.findIndex((b) => b.classList.contains("active")));
+
+    const activateTab = (idx, dir = "") => {
+      if (idx < 0 || idx >= tabBtns.length || idx === activeTabIndex) return;
+      activeTabIndex = idx;
+      const targetKey = tabBtns[idx].dataset.tab;
+      tabBtns.forEach((b, i) => b.classList.toggle("active", i === idx));
+      tabBtns[idx].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      tabPanels.forEach((p) => {
+        p.classList.remove("active", "slide-next", "slide-prev");
+        if (p.dataset.panel === targetKey) {
+          p.classList.add("active");
+          if (dir === "next") p.classList.add("slide-next");
+          else if (dir === "prev") p.classList.add("slide-prev");
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.querySelectorAll(".tab-panel.active textarea").forEach(autoGrow);
+    };
+
+    tabBtns.forEach((btn, idx) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === btn.dataset.tab));
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        // Re-measure visible auto-grow textareas
-        document.querySelectorAll(".tab-panel.active textarea").forEach(autoGrow);
+        const dir = idx > activeTabIndex ? "next" : "prev";
+        activateTab(idx, dir);
       });
     });
+
+    // Touch swipe on <main> (RTL: swipe right -> next tab on the left; swipe left -> previous tab on the right)
+    const mainEl = document.querySelector("main");
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let swipeValid = false;
+
+    mainEl.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) { swipeValid = false; return; }
+      const target = e.target;
+      if (target && target.closest && target.closest("input, textarea, select, dialog")) {
+        swipeValid = false;
+        return;
+      }
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      swipeValid = true;
+    }, { passive: true });
+
+    mainEl.addEventListener("touchend", (e) => {
+      if (!swipeValid || e.changedTouches.length !== 1) return;
+      swipeValid = false;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      if (dx > 0) {
+        activateTab(activeTabIndex + 1, "next");
+      } else {
+        activateTab(activeTabIndex - 1, "prev");
+      }
+    }, { passive: true });
 
     // Badges
     const updateBadges = () => {
