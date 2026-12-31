@@ -1513,16 +1513,22 @@
       });
     });
 
-    // Touch swipe on <main> (RTL: swipe right -> next tab on the left; swipe left -> previous tab on the right)
-    const mainEl = document.querySelector("main");
+    // Touch swipe on .app-shell (RTL: swipe right -> next tab on the left; swipe left -> previous tab on the right)
+    const swipeRoot = document.querySelector(".app-shell");
     let touchStartX = 0;
     let touchStartY = 0;
     let swipeValid = false;
 
-    mainEl.addEventListener("touchstart", (e) => {
+    swipeRoot.addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1) { swipeValid = false; return; }
       const target = e.target;
-      if (target && target.closest && target.closest("input, textarea, select, dialog")) {
+      // Only ignore drags inside the tab bar, dialogs, or an actively focused input/textarea
+      if (
+        target &&
+        target.closest &&
+        (target.closest(".tabs-wrap, dialog, .action-bar") ||
+          (target.closest("input, textarea, select") && target === document.activeElement))
+      ) {
         swipeValid = false;
         return;
       }
@@ -1531,12 +1537,12 @@
       swipeValid = true;
     }, { passive: true });
 
-    mainEl.addEventListener("touchend", (e) => {
+    swipeRoot.addEventListener("touchend", (e) => {
       if (!swipeValid || e.changedTouches.length !== 1) return;
       swipeValid = false;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
       if (dx > 0) {
         activateTab(activeTabIndex + 1, "next");
       } else {
