@@ -35,6 +35,10 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scrollbar-gutter: stable;
+      overflow-y: scroll;
+    }
     html, body {
       margin: 0; padding: 0; background: var(--bg); color: var(--text);
       font-family: var(--font); font-size: 14px; line-height: 1.5;
@@ -402,6 +406,7 @@
 
     @page { size: A4 portrait; margin: 0; }
     @media print {
+      html { overflow-y: visible !important; scrollbar-gutter: auto !important; }
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
       .no-print { display: none !important; }
       .print-report {
