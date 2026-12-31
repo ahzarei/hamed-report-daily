@@ -1,0 +1,20 @@
+{
+  "name": "چک‌لیست روزانه کنترل کارگاه",
+  "short_name": "گزارش کارگاه",
+  "description": "ثبت حضور عوامل، اکیپ پیمانکاران، تصاویر و خروجی PDF روزانه کارگاه",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f8",
+  "theme_color": "#18181b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
