@@ -722,6 +722,59 @@
       updatedAt: Date.now(),
     });
 
+    // Realistic sample report seeded once for first-time demo users
+    const createSampleReport = () => ({
+      meta: {
+        reportNo: "۱۴۰۵-۲۷۹ (نمونه)",
+        weekday: getTodayWeekday(),
+        date: getTodayJalali(),
+        startTime: "8:00",
+        endTime: "16:00",
+        tempMax: "4",
+        tempMin: "-3",
+        weather: "نیمه ابری",
+        ground: "خشک",
+        visitTime: "10:30",
+      },
+      staff: [
+        { id: uid(), name: "سرپرست کارگاه", status: "present", note: "حضور از ساعت ۸:۰۰ در کارگاه" },
+        { id: uid(), name: "مهندس اجرا", status: "present", note: "نظارت بر کاشی‌کاری بلوک B" },
+        { id: uid(), name: "مسئول دفتر فنی", status: "present", note: "به‌روزرسانی صورت‌جلسات" },
+        { id: uid(), name: "کمک اجرا", status: "leave", note: "مرخصی ساعتی" },
+        { id: uid(), name: "انباردار", status: "present", note: "" },
+        { id: uid(), name: "نگهبان روز", status: "present", note: "" },
+        { id: uid(), name: "سایر عوامل اجرایی", status: "absent", note: "هماهنگ‌شده با دفتر" },
+      ],
+      contractors: [
+        { id: uid(), name: "تاسیسات برق", count: 2, note: "اجرای رابیتس‌کشی بالای درب‌ها و روی لوله‌های برق و ستون‌ها\nرفع نواقص تاسیسات برقی در ناحیه LDR" },
+        { id: uid(), name: "تاسیسات مکانیک", count: 1, note: "کنترل لوله‌کشی و تست فشار موضعی" },
+        { id: uid(), name: "کاشی‌کار", count: 6, note: "اسکوپ‌کوبی و چسب‌زنی سرامیک‌ها\nاجرای سرامیک‌های بخش ICU و راهروی بخش ایزوله" },
+        { id: uid(), name: "ایزوگام‌کار", count: 2, note: "جمع‌آوری ایزوگام‌های اضافی جهت جلوگیری از خراب شدن آن‌ها" },
+        { id: uid(), name: "کناف‌کار", count: 0, note: "" },
+        { id: uid(), name: "کارگران روزمزد", count: 6, note: "حمل مصالح به داخل بلوک B\nتمیزکاری داخل بلوک B" },
+        { id: uid(), name: "بنا", count: 0, note: "" },
+        { id: uid(), name: "جوشکار", count: 0, note: "" },
+        { id: uid(), name: "جدول‌کار", count: 0, note: "" },
+      ],
+      activities: [
+        { id: uid(), text: "اجرای رابیتس‌کشی بالای درب‌ها و روی لوله‌های برق و ستون‌ها" },
+        { id: uid(), text: "میلگردگذاری بالای درب‌ها جهت اجرای صحیح کاشی‌کاری" },
+        { id: uid(), text: "اجرای سرامیک‌های بخش ICU و راهروی بخش ایزوله" },
+        { id: uid(), text: "بتن‌ریزی کف اتاق‌های بخش LDR" },
+      ],
+      safetyOk: "yes",
+      safetyNotes: "کلاه و کفش ایمنی توسط پرسنل فعال استفاده شده است.",
+      defectNotes: "در دو دهانه درب بلوک B نیاز به اصلاح تراز چهارچوب قبل از ادامه کاشی‌کاری وجود دارد.",
+      extraNotes: "این یک گزارش نمونه (تست) است و می‌توانید آن را ویرایش یا حذف کنید.",
+      instructions: "هماهنگی برای تحویل چسب کاشی و سیمان تا قبل از شروع شیفت فردا انجام شود.",
+      materials: [
+        { id: uid(), desc: "چسب کاشی پرسلان", qty: "۲۵ کیسه", note: "برای ادامه کار بخش ایزوله" },
+        { id: uid(), desc: "سیمان تیپ ۲", qty: "۴۰ کیسه", note: "تحویل در انبار مرکزی" },
+      ],
+      photos: [],
+      updatedAt: Date.now(),
+    });
+
     // IndexedDB
     let dbPromise = null;
     const openDB = () => {
@@ -1452,18 +1505,35 @@
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
 
-    // Immediate render
+    // Immediate render (show sample report right away for first-time demo preview)
+    state = createSampleReport();
     renderAll();
     (async () => {
       if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
       try {
         const saved = await Promise.race([getKV("current"), new Promise((r) => setTimeout(() => r("__T__"), 1200))]);
-        if (saved === "__T__") { saveStatusText.textContent = "حالت پیش‌نمایش"; return; }
+        if (saved === "__T__") { saveStatusText.textContent = "حالت پیش‌نمایش (نمونه)"; return; }
         if (saved && saved.meta) {
           const def = createDefaultState();
           activeArchiveId = saved.activeArchiveId || null;
           state = { ...def, ...saved, meta: { ...def.meta, ...saved.meta }, photos: Array.isArray(saved.photos) ? saved.photos : [] };
           renderAll(); saveStatusText.textContent = "بازیابی از حافظه";
+        } else {
+          // Seed the sample report once into Archive so users can test Archive + PDF immediately
+          const seeded = await getKV("sample_seeded_v1");
+          if (!seeded) {
+            const sample = createSampleReport();
+            const arch = await saveToArchiveDB(sample, "sample_demo_report");
+            activeArchiveId = arch.archiveId;
+            state = sample;
+            await putKV("current", { ...state, activeArchiveId });
+            await putKV("sample_seeded_v1", true);
+            renderAll();
+            saveStatusText.textContent = "گزارش نمونه بارگذاری شد";
+          } else {
+            state = createDefaultState();
+            renderAll();
+          }
         }
         setTimeout(updateArchiveBadge, 150);
       } catch { saveStatusText.textContent = "حالت پیش‌نمایش"; }
