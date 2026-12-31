@@ -1238,13 +1238,13 @@
       const hours = (m.startTime || m.endTime) ? `${m.startTime || "—"} تا ${m.endTime || "—"}` : "—";
       const temp = (m.tempMin || m.tempMax) ? `${m.tempMin ? toFa(m.tempMin)+"°" : "—"} تا ${m.tempMax ? toFa(m.tempMax)+"°" : "—"}` : "—";
 
-      const staffRows = (data.staff||[]).filter((s) => s.status || (s.note||"").trim());
+      const staffRows = data.staff || [];
       const presentCnt = staffRows.filter((s) => s.status === "present").length;
       const absentCnt = staffRows.filter((s) => s.status === "absent").length;
       const leaveCnt = staffRows.filter((s) => s.status === "leave").length;
       const contractorsAll = data.contractors || [];
       const workersTotal = contractorsAll.reduce((s,c) => s + (Number(c.count)||0), 0);
-      const contractorsShown = contractorsAll.filter((c) => (Number(c.count)||0) > 0 || (c.note||"").trim());
+      const contractorsShown = contractorsAll;
       const acts = (data.activities||[]).filter((a) => (a.text||"").trim());
       const mats = data.materials || [];
       const photos = data.photos || [];
@@ -1272,48 +1272,52 @@
         ? `<div class="ex-section">
             <h2 class="ex-title-bar">${nextNo()}- وضعیت اکیپ پیمانکاران <span>جمع کل کارگران: ${toFa(workersTotal)} نفر</span></h2>
             <table class="ex-table">
-              <thead><tr><th class="c" style="width:36px;">ردیف</th><th style="width:26%;">نام اکیپ</th><th class="c" style="width:68px;">تعداد</th><th>توضیحات لازم</th></tr></thead>
+              <thead><tr><th class="c" style="width:36px;">ردیف</th><th style="width:26%;">نام اکیپ</th><th class="c" style="width:68px;">تعداد کارگر</th><th>توضیحات لازم</th></tr></thead>
               <tbody>
-                ${contractorsShown.map((c,i) => `<tr><td class="c">${toFa(i+1)}</td><td><strong>${esc(c.name)}</strong></td><td class="c">${c.count ? toFa(c.count) : "—"}</td><td class="pre">${esc(c.note || "")}</td></tr>`).join("")}
+                ${contractorsShown.map((c,i) => `<tr><td class="c">${toFa(i+1)}</td><td><strong>${esc(c.name)}</strong></td><td class="c">${toFa(Number(c.count) || 0)}</td><td class="pre">${esc(c.note || "")}</td></tr>`).join("")}
                 <tr class="total-row"><td colspan="2">جمع کل کارگران مشغول به کار</td><td class="c">${toFa(workersTotal)}</td><td></td></tr>
               </tbody>
             </table>
           </div>` : "";
 
-      const actsHtml = acts.length
-        ? `<div class="${acts.length > 8 ? "ex-section-flow" : "ex-section"}">
-            <h2 class="ex-title-bar">${nextNo()}- فعالیت‌های انجام گرفته در زمان نظارت <span>${m.visitTime ? `ساعت بازدید: ${esc(m.visitTime)}` : `${toFa(acts.length)} مورد`}</span></h2>
-            <table class="ex-table">
+      const actsHtml = `<div class="${acts.length > 8 ? "ex-section-flow" : "ex-section"}">
+        <h2 class="ex-title-bar">${nextNo()}- فعالیت‌های انجام گرفته در زمان نظارت <span>${m.visitTime ? `ساعت بازدید: ${esc(m.visitTime)}` : `${toFa(acts.length)} مورد`}</span></h2>
+        ${acts.length
+          ? `<table class="ex-table">
               <thead><tr><th class="c" style="width:36px;">ردیف</th><th>شرح فعالیت</th></tr></thead>
               <tbody>${acts.map((a,i) => `<tr><td class="c">${toFa(i+1)}</td><td class="pre">${esc(a.text)}</td></tr>`).join("")}</tbody>
-            </table>
-          </div>` : "";
+            </table>`
+          : `<div class="ex-note" style="color:#6b7280;">موردی ثبت نشده است.</div>`}
+      </div>`;
 
-      const safetyHtml = (data.safetyOk || (data.safetyNotes||"").trim())
-        ? `<div class="ex-section">
-            <h2 class="ex-title-bar">${nextNo()}- وضعیت رعایت ایمنی در کارگاه</h2>
-            <div class="fm-safety-box">
-              ${data.safetyOk === "yes" ? `<div class="ex-pill-ok">✓ رعایت شده است</div>` : ""}
-              ${data.safetyOk === "no" ? `<div class="ex-pill-bad">✕ رعایت نشده است</div>` : ""}
-              ${(data.safetyNotes||"").trim() ? `<div class="pre" style="margin-top:4px;font-size:11px;line-height:1.65;">${esc(data.safetyNotes)}</div>` : ""}
-            </div>
-          </div>` : "";
+      const safetyHtml = `<div class="ex-section">
+        <h2 class="ex-title-bar">${nextNo()}- وضعیت رعایت ایمنی در کارگاه</h2>
+        <div class="fm-safety-box">
+          ${data.safetyOk === "yes" ? `<div class="ex-pill-ok">✓ رعایت شده است</div>` : ""}
+          ${data.safetyOk === "no" ? `<div class="ex-pill-bad">✕ رعایت نشده است</div>` : ""}
+          ${!data.safetyOk && !(data.safetyNotes||"").trim() ? `<span style="color:#6b7280;font-size:11px;">ثبت نشده است.</span>` : ""}
+          ${(data.safetyNotes||"").trim() ? `<div class="pre" style="margin-top:4px;font-size:11px;line-height:1.65;">${esc(data.safetyNotes)}</div>` : ""}
+        </div>
+      </div>`;
 
-      const textBlock = (title, val) => (val||"").trim()
-        ? `<div class="ex-section"><h2 class="ex-title-bar">${nextNo()}- ${title}</h2><div class="ex-note">${esc(val)}</div></div>` : "";
+      const textBlock = (title, val) => `<div class="ex-section">
+        <h2 class="ex-title-bar">${nextNo()}- ${title}</h2>
+        <div class="ex-note"${(val||"").trim() ? "" : ' style="color:#6b7280;"'}>${(val||"").trim() ? esc(val) : "موردی ثبت نشده است."}</div>
+      </div>`;
 
       const defectHtml = textBlock("توضیحات ناظر در مورد عدم اجرای صحیح کارگاهی", data.defectNotes);
       const extraHtml = textBlock("توضیحات اضافی", data.extraNotes);
       const instructionsHtml = textBlock("توضیحات و دستورالعمل‌های کارگاهی روزمره", data.instructions);
 
-      const matsHtml = mats.length
-        ? `<div class="ex-section">
-            <h2 class="ex-title-bar">${nextNo()}- مصالح مورد نیاز جهت تهیه <span>${toFa(mats.length)} مورد</span></h2>
-            <table class="ex-table">
+      const matsHtml = `<div class="ex-section">
+        <h2 class="ex-title-bar">${nextNo()}- مصالح مورد نیاز جهت تهیه <span>${toFa(mats.length)} مورد</span></h2>
+        ${mats.length
+          ? `<table class="ex-table">
               <thead><tr><th class="c" style="width:36px;">ردیف</th><th>نام مصالح</th><th style="width:24%;">مقدار / واحد</th><th>توضیحات</th></tr></thead>
               <tbody>${mats.map((x,i) => `<tr><td class="c">${toFa(i+1)}</td><td><strong>${esc(x.desc)}</strong></td><td>${esc(x.qty)}</td><td class="pre">${esc(x.note)}</td></tr>`).join("")}</tbody>
-            </table>
-          </div>` : "";
+            </table>`
+          : `<div class="ex-note" style="color:#6b7280;">موردی ثبت نشده است.</div>`}
+      </div>`;
 
       const photosHtml = photos.length
         ? `<div class="${photos.length > 4 ? "ex-section-flow" : "ex-section"}">
@@ -1346,18 +1350,22 @@
           <table class="fm-meta-table">
             <thead>
               <tr>
-                <th>ساعات کاری کارگاه</th>
+                <th>شروع کارگاه</th>
+                <th>خاتمه کارگاه</th>
                 <th>ساعت بازدید</th>
-                <th>دما (حداقل / حداکثر)</th>
+                <th>حداکثر دما</th>
+                <th>حداقل دما</th>
                 <th>وضعیت جوی</th>
                 <th>وضعیت زمین</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td style="direction:ltr;">${esc(hours)}</td>
+                <td style="direction:ltr;">${esc(m.startTime || "—")}</td>
+                <td style="direction:ltr;">${esc(m.endTime || "—")}</td>
                 <td style="direction:ltr;">${esc(m.visitTime || "—")}</td>
-                <td>${esc(temp)}</td>
+                <td>${m.tempMax ? `${toFa(m.tempMax)}°C` : "—"}</td>
+                <td>${m.tempMin ? `${toFa(m.tempMin)}°C` : "—"}</td>
                 <td>${esc(m.weather || "—")}</td>
                 <td>${esc(m.ground || "—")}</td>
               </tr>
