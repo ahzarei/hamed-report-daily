@@ -709,7 +709,7 @@
         ground: "",
         visitTime: "",
       },
-      staff: DEFAULT_STAFF.map((name) => ({ id: uid(), name, status: "" })),
+      staff: DEFAULT_STAFF.map((name) => ({ id: uid(), name, status: "", note: "" })),
       contractors: DEFAULT_CONTRACTORS.map((name) => ({ id: uid(), name, count: 0, note: "" })),
       activities: [{ id: uid(), text: "" }],
       safetyOk: "",
@@ -854,7 +854,7 @@
     };
 
     const hasData = (d) =>
-      (d.staff||[]).some((s) => s.status) ||
+      (d.staff||[]).some((s) => s.status || (s.note||"").trim()) ||
       (d.contractors||[]).some((c) => (Number(c.count)||0) > 0 || (c.note||"").trim()) ||
       (d.activities||[]).some((a) => (a.text||"").trim()) ||
       (d.materials||[]).length > 0 ||
@@ -993,8 +993,30 @@
           };
           seg.appendChild(b);
         });
-        row.append(nw, seg); el.appendChild(row);
+        row.append(nw, seg);
+
+        const block = document.createElement("div");
+        block.style.borderTop = "1px solid var(--border)";
+        block.style.padding = "9px 0";
+        row.style.borderTop = "0";
+        row.style.padding = "0";
+
+        const note = document.createElement("textarea");
+        note.className = "text-box";
+        note.rows = 1;
+        note.style.marginTop = "6px";
+        note.style.minHeight = "34px";
+        note.style.padding = "5px 9px";
+        note.style.fontSize = "12px";
+        note.placeholder = "توضیحات...";
+        note.value = p.note || "";
+        note.oninput = () => { p.note = note.value; autoGrow(note); scheduleSave(); };
+
+        block.append(row, note);
+        el.appendChild(block);
+        autoGrow(note);
       });
+      if (el.firstElementChild) el.firstElementChild.style.borderTop = "0";
     };
 
     const renderContractors = () => {
@@ -1097,7 +1119,7 @@
     };
 
     // Add buttons
-    document.getElementById("addStaffBtn").onclick = () => { state.staff.push({ id: uid(), name: "", status: "" }); renderStaff(); updateBadges(); scheduleSave(); };
+    document.getElementById("addStaffBtn").onclick = () => { state.staff.push({ id: uid(), name: "", status: "", note: "" }); renderStaff(); updateBadges(); scheduleSave(); };
     document.getElementById("addContractorBtn").onclick = () => { state.contractors.push({ id: uid(), name: "", count: 0, note: "" }); renderContractors(); updateBadges(); scheduleSave(); };
     document.getElementById("addActivityBtn").onclick = () => { state.activities.push({ id: uid(), text: "" }); renderActivities(); updateBadges(); scheduleSave(); };
     document.getElementById("addMaterialBtn").onclick = () => { state.materials.push({ id: uid(), desc: "", qty: "", note: "" }); renderMaterials(); updateBadges(); scheduleSave(); };
@@ -1134,7 +1156,7 @@
       const hours = (m.startTime || m.endTime) ? `${m.startTime || "—"} تا ${m.endTime || "—"}` : "—";
       const temp = (m.tempMin || m.tempMax) ? `${m.tempMin ? toFa(m.tempMin)+"°" : "—"} تا ${m.tempMax ? toFa(m.tempMax)+"°" : "—"}` : "—";
 
-      const staffRows = (data.staff||[]).filter((s) => s.status);
+      const staffRows = (data.staff||[]).filter((s) => s.status || (s.note||"").trim());
       const presentCnt = staffRows.filter((s) => s.status === "present").length;
       const absentCnt = staffRows.filter((s) => s.status === "absent").length;
       const leaveCnt = staffRows.filter((s) => s.status === "leave").length;
@@ -1152,13 +1174,14 @@
         ? `<div class="ex-section">
             <h2 class="ex-title-bar">${nextNo()}- حضور عوامل اجرایی <span>حاضر: ${toFa(presentCnt)} | غایب: ${toFa(absentCnt)} | مرخصی: ${toFa(leaveCnt)}</span></h2>
             <table class="ex-table">
-              <thead><tr><th class="c" style="width:36px;">ردیف</th><th>عنوان سمت</th><th class="c" style="width:62px;">حاضر</th><th class="c" style="width:62px;">غایب</th><th class="c" style="width:62px;">مرخصی</th></tr></thead>
+              <thead><tr><th class="c" style="width:36px;">ردیف</th><th style="width:26%;">عنوان سمت</th><th class="c" style="width:52px;">حاضر</th><th class="c" style="width:52px;">غایب</th><th class="c" style="width:52px;">مرخصی</th><th>توضیحات</th></tr></thead>
               <tbody>${staffRows.map((s,i) => `<tr>
                 <td class="c">${toFa(i+1)}</td>
                 <td><strong>${esc(s.name)}</strong></td>
                 <td class="c">${s.status === "present" ? "✓" : ""}</td>
                 <td class="c">${s.status === "absent" ? "✓" : ""}</td>
                 <td class="c">${s.status === "leave" ? "✓" : ""}</td>
+                <td class="pre">${esc(s.note || "")}</td>
               </tr>`).join("")}</tbody>
             </table>
           </div>` : "";
