@@ -496,7 +496,7 @@
             </label>
             <label class="field">
               <span class="field-label">خاتمه کارگاه</span>
-              <input type="text" class="field-input" data-meta="endTime" placeholder="17:00" dir="ltr" />
+              <input type="text" class="field-input" data-meta="endTime" placeholder="16:00" dir="ltr" />
             </label>
             <label class="field">
               <span class="field-label">حداکثر دما (°C)</span>
@@ -702,7 +702,7 @@
         weekday: getTodayWeekday(),
         date: getTodayJalali(),
         startTime: "8:00",
-        endTime: "17:00",
+        endTime: "16:00",
         tempMax: "",
         tempMin: "",
         weather: "",
@@ -823,7 +823,7 @@
         if (!tpl) return base;
         return {
           ...base,
-          meta: { ...base.meta, startTime: tpl.startTime || "8:00", endTime: tpl.endTime || "17:00" },
+          meta: { ...base.meta, startTime: tpl.startTime || "8:00", endTime: tpl.endTime || "16:00" },
           staff: (tpl.staffNames?.length ? tpl.staffNames : DEFAULT_STAFF).map((name) => ({ id: uid(), name, status: "" })),
           contractors: (tpl.contractorNames?.length ? tpl.contractorNames : DEFAULT_CONTRACTORS).map((name) => ({ id: uid(), name, count: 0, note: "" })),
         };
@@ -1303,7 +1303,7 @@
       try {
         await putKV("default_template", {
           startTime: state.meta.startTime || "8:00",
-          endTime: state.meta.endTime || "17:00",
+          endTime: state.meta.endTime || "16:00",
           staffNames: state.staff.map((s) => s.name).filter((n) => n?.trim()),
           contractorNames: state.contractors.map((c) => c.name).filter((n) => n?.trim()),
         });
