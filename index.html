@@ -444,6 +444,54 @@
       display: flex; justify-content: space-between; font-size: 9.5px; color: #6b7280;
     }
 
+    /* Minimal PIN Lock Screen */
+    body.is-locked .app-shell,
+    body.is-locked .print-report,
+    body.is-locked .preview-bar { display: none !important; }
+    .pin-screen {
+      position: fixed; inset: 0; z-index: 100; background: var(--bg);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    body.is-locked .pin-screen { display: flex; }
+    .pin-card {
+      width: min(92vw, 340px); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 26px 22px; text-align: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.06);
+    }
+    .pin-icon {
+      width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 14px;
+      background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center;
+    }
+    .pin-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--text); }
+    .pin-sub { margin: 0 0 18px; font-size: 12.5px; color: var(--text-muted); }
+    .pin-dots {
+      display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; direction: ltr;
+    }
+    .pin-dot {
+      width: 13px; height: 13px; border-radius: 999px;
+      border: 1.5px solid var(--border-strong); background: transparent;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+    }
+    .pin-dot.filled { background: var(--primary); border-color: var(--primary); transform: scale(1.08); }
+    .pin-input {
+      width: 100%; border: 1px solid var(--border-strong); background: var(--bg);
+      border-radius: 11px; padding: 11px 14px; font-size: 20px; font-weight: 700;
+      text-align: center; letter-spacing: 0.45em; direction: ltr;
+      margin-bottom: 10px;
+    }
+    .pin-input:focus { outline: none; background: var(--surface); border-color: var(--primary); }
+    .pin-err {
+      min-height: 18px; font-size: 12px; color: var(--absent-tx); font-weight: 500; margin-bottom: 8px;
+    }
+    .pin-card.shake { animation: pinShake 0.32s ease; }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      55% { transform: translateX(8px); }
+      80% { transform: translateX(-4px); }
+    }
+
     @page { size: A4 portrait; margin: 0; }
     @media print {
       html { overflow-y: visible !important; scrollbar-gutter: auto !important; }
@@ -456,7 +504,39 @@
     }
   </style>
 </head>
-<body>
+<body class="is-locked">
+  <!-- PIN Lock Screen -->
+  <div class="pin-screen no-print" id="pinScreen" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="pin-card" id="pinCard">
+      <div class="pin-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2 class="pin-title" id="pinTitle">گزارش روزانه کارگاهی بیمارستان مهربان</h2>
+      <p class="pin-sub">لطفاً رمز ۴ رقمی را وارد کنید</p>
+      <div class="pin-dots" id="pinDots" aria-hidden="true">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <input
+        type="password"
+        id="pinInput"
+        class="pin-input"
+        inputmode="numeric"
+        maxlength="4"
+        autocomplete="off"
+        placeholder="••••"
+        aria-label="رمز ۴ رقمی"
+      />
+      <div class="pin-err" id="pinErr" role="alert"></div>
+      <button type="button" class="btn btn-primary" id="pinSubmitBtn" style="width:100%;max-width:none;">ورود</button>
+    </div>
+  </div>
+
   <div class="app-shell no-print">
     <header>
       <div class="header-top">
@@ -685,6 +765,7 @@
         بازیابی از فایل پشتیبان
         <input type="file" id="importBackupInput" accept="application/json" class="sr-only" />
       </label>
+      <button type="button" class="sheet-btn" id="lockAppBtn">قفل کردن برنامه</button>
       <button type="button" class="sheet-btn sheet-btn-danger" id="resetAllBtn">بازنشانی به حالت پیش‌فرض</button>
     </div>
     <p class="sheet-hint">همه اطلاعات و عکس‌ها فقط روی مرورگر همین دستگاه ذخیره می‌شوند.</p>
@@ -1686,6 +1767,67 @@
     }
 
     // Immediate render (show sample report right away for first-time demo preview)
+    // PIN Lock Gate (accepts English & Persian digits; unlocked for current tab session)
+    const APP_PIN = "9961";
+    const PIN_SESSION_KEY = "mehraban_unlocked";
+    const pinCard = document.getElementById("pinCard");
+    const pinInput = document.getElementById("pinInput");
+    const pinErr = document.getElementById("pinErr");
+    const pinDotEls = Array.from(document.querySelectorAll("#pinDots .pin-dot"));
+
+    const toEnDigits = (s) => String(s || "").replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+    const updatePinDots = (len) => pinDotEls.forEach((d, i) => d.classList.toggle("filled", i < len));
+
+    const unlockApp = () => {
+      try { sessionStorage.setItem(PIN_SESSION_KEY, "1"); } catch {}
+      document.body.classList.remove("is-locked");
+      pinInput.value = "";
+      pinErr.textContent = "";
+      updatePinDots(0);
+    };
+
+    const lockApp = () => {
+      try { sessionStorage.removeItem(PIN_SESSION_KEY); } catch {}
+      document.body.classList.add("is-locked");
+      pinInput.value = "";
+      pinErr.textContent = "";
+      updatePinDots(0);
+      setTimeout(() => pinInput.focus(), 60);
+    };
+
+    const checkPin = () => {
+      const val = toEnDigits(pinInput.value).replace(/\D/g, "");
+      if (val === APP_PIN) {
+        unlockApp();
+      } else {
+        pinErr.textContent = "رمز اشتباه است";
+        pinCard.classList.remove("shake");
+        void pinCard.offsetWidth;
+        pinCard.classList.add("shake");
+        pinInput.value = "";
+        updatePinDots(0);
+        pinInput.focus();
+      }
+    };
+
+    pinInput.addEventListener("input", () => {
+      const clean = toEnDigits(pinInput.value).replace(/\D/g, "").slice(0, 4);
+      pinInput.value = clean;
+      pinErr.textContent = "";
+      updatePinDots(clean.length);
+      if (clean.length === 4) checkPin();
+    });
+    pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") checkPin(); });
+    document.getElementById("pinSubmitBtn").onclick = checkPin;
+    document.getElementById("lockAppBtn").onclick = () => { menuDialog.close(); lockApp(); };
+
+    try {
+      if (sessionStorage.getItem(PIN_SESSION_KEY) === "1") unlockApp();
+      else setTimeout(() => pinInput.focus(), 80);
+    } catch {
+      setTimeout(() => pinInput.focus(), 80);
+    }
+
     state = createSampleReport();
     renderAll();
     (async () => {
