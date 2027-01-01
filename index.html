@@ -263,6 +263,14 @@
       width: 56px; height: 56px; border: 1px solid var(--border); border-radius: 9px;
       object-fit: contain; background: #fff; padding: 3px; flex-shrink: 0;
     }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; margin-bottom: 10px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+    }
 
     /* Action Bar */
     .action-bar, .preview-bar {
@@ -542,14 +550,6 @@
               <input type="text" class="field-input" data-meta="supervisor" placeholder="نام و نام خانوادگی مهندس ناظر" />
             </label>
             <label class="field">
-              <span class="field-label">شروع کارگاه</span>
-              <input type="text" class="field-input" data-meta="startTime" placeholder="8:00" dir="ltr" />
-            </label>
-            <label class="field">
-              <span class="field-label">خاتمه کارگاه</span>
-              <input type="text" class="field-input" data-meta="endTime" placeholder="16:00" dir="ltr" />
-            </label>
-            <label class="field">
               <span class="field-label">حداکثر دما (°C)</span>
               <input type="text" class="field-input" data-meta="tempMax" placeholder="2" dir="ltr" />
             </label>
@@ -578,6 +578,10 @@
 
         <div class="card">
           <div class="card-head"><h2 class="card-title">امضا و مهر دستگاه نظارت</h2></div>
+          <label class="toggle-row" for="showStampToggle">
+            <span>نمایش مهر و امضای ناظر در انتهای گزارش</span>
+            <input type="checkbox" id="showStampToggle" checked />
+          </label>
           <div class="sig-wrap">
             <canvas id="signaturePad" class="sig-canvas" width="560" height="160" aria-label="کادر امضا"></canvas>
             <div class="sig-placeholder" id="sigPlaceholder">اینجا با انگشت یا موس امضا کنید</div>
@@ -758,8 +762,10 @@
     const getTodayWeekday = () => ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"][new Date().getDay()] || "";
 
     const DEFAULT_STAFF = [
-      "سرپرست کارگاه","مهندس اجرا","مسئول دفتر فنی","کمک اجرا","انباردار","نگهبان روز","سایر عوامل اجرایی"
+      "سرپرست کارگاه","مهندس اجرا","مسئول دفتر فنی","کمک اجرا","حسابدار","انباردار","نگهبان روز","سایر عوامل اجرایی"
     ];
+    const DEFAULT_SIG_URL = "./signature.png";
+    const DEFAULT_STAMP_URL = "./stamp.png";
     const DEFAULT_CONTRACTORS = [
       "تاسیسات برق","تاسیسات مکانیک","کاشی‌کار","ایزوگام‌کار","کناف‌کار","کارگران روزمزد","بنا","جوشکار","جدول‌کار"
     ];
@@ -770,15 +776,14 @@
         supervisor: "",
         weekday: getTodayWeekday(),
         date: getTodayJalali(),
-        startTime: "8:00",
-        endTime: "16:00",
         tempMax: "",
         tempMin: "",
         weather: "",
         ground: "",
         visitTime: "",
-        signature: "",
-        stamp: "",
+        showStamp: true,
+        signature: DEFAULT_SIG_URL,
+        stamp: DEFAULT_STAMP_URL,
       },
       staff: DEFAULT_STAFF.map((name) => ({ id: uid(), name, status: "", note: "" })),
       contractors: DEFAULT_CONTRACTORS.map((name) => ({ id: uid(), name, count: 0, note: "" })),
@@ -800,19 +805,21 @@
         supervisor: "مهندس حمید زارعی",
         weekday: getTodayWeekday(),
         date: getTodayJalali(),
-        startTime: "8:00",
-        endTime: "16:00",
         tempMax: "4",
         tempMin: "-3",
         weather: "نیمه ابری",
         ground: "خشک",
         visitTime: "10:30",
+        showStamp: true,
+        signature: DEFAULT_SIG_URL,
+        stamp: DEFAULT_STAMP_URL,
       },
       staff: [
         { id: uid(), name: "سرپرست کارگاه", status: "present", note: "حضور از ساعت ۸:۰۰ در کارگاه" },
         { id: uid(), name: "مهندس اجرا", status: "present", note: "نظارت بر کاشی‌کاری بلوک B" },
         { id: uid(), name: "مسئول دفتر فنی", status: "present", note: "به‌روزرسانی صورت‌جلسات" },
         { id: uid(), name: "کمک اجرا", status: "leave", note: "مرخصی ساعتی" },
+        { id: uid(), name: "حسابدار", status: "present", note: "" },
         { id: uid(), name: "انباردار", status: "present", note: "" },
         { id: uid(), name: "نگهبان روز", status: "present", note: "" },
         { id: uid(), name: "سایر عوامل اجرایی", status: "absent", note: "هماهنگ‌شده با دفتر" },
@@ -951,10 +958,9 @@
           meta: {
             ...base.meta,
             supervisor: tpl.supervisor || "",
-            startTime: tpl.startTime || "8:00",
-            endTime: tpl.endTime || "16:00",
-            signature: tpl.signature || "",
-            stamp: tpl.stamp || "",
+            showStamp: tpl.showStamp !== false,
+            signature: tpl.signature !== undefined ? tpl.signature : DEFAULT_SIG_URL,
+            stamp: tpl.stamp !== undefined ? tpl.stamp : DEFAULT_STAMP_URL,
           },
           staff: (tpl.staffNames?.length ? tpl.staffNames : DEFAULT_STAFF).map((name) => ({ id: uid(), name, status: "", note: "" })),
           contractors: (tpl.contractorNames?.length ? tpl.contractorNames : DEFAULT_CONTRACTORS).map((name) => ({ id: uid(), name, count: 0, note: "" })),
@@ -1324,7 +1330,14 @@
       showToast("مهر حذف شد");
     };
 
+    const showStampToggle = document.getElementById("showStampToggle");
+    showStampToggle.addEventListener("change", () => {
+      state.meta.showStamp = showStampToggle.checked;
+      scheduleSave();
+    });
+
     const syncSignatureUI = () => {
+      showStampToggle.checked = state.meta?.showStamp !== false;
       syncStampUI();
       sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
       const src = state.meta?.signature || "";
@@ -1333,7 +1346,10 @@
       const img = new Image();
       img.onload = () => {
         sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-        sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
+        const scale = Math.min((sigCanvas.width - 16) / img.width, (sigCanvas.height - 12) / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        sigCtx.drawImage(img, (sigCanvas.width - dw) / 2, (sigCanvas.height - dh) / 2, dw, dh);
       };
       img.src = src;
     };
@@ -1534,8 +1550,6 @@
           <table class="fm-meta-table">
             <thead>
               <tr>
-                <th>شروع کارگاه</th>
-                <th>خاتمه کارگاه</th>
                 <th>ساعت بازدید</th>
                 <th>حداکثر دما</th>
                 <th>حداقل دما</th>
@@ -1545,8 +1559,6 @@
             </thead>
             <tbody>
               <tr>
-                <td style="direction:ltr;">${esc(m.startTime || "—")}</td>
-                <td style="direction:ltr;">${esc(m.endTime || "—")}</td>
                 <td style="direction:ltr;">${esc(m.visitTime || "—")}</td>
                 <td>${m.tempMax ? `${toFa(m.tempMax)}°C` : "—"}</td>
                 <td>${m.tempMin ? `${toFa(m.tempMin)}°C` : "—"}</td>
@@ -1576,8 +1588,8 @@
             <div class="ex-sign-box">
               <div class="ex-sign-role">دستگاه نظارت${m.supervisor ? ` — ${esc(m.supervisor)}` : ""}</div>
               <div class="fm-sign-media">
-                ${m.stamp ? `<img src="${m.stamp}" class="fm-stamp-img" alt="مهر مهندس ناظر" />` : ""}
-                ${m.signature ? `<img src="${m.signature}" class="fm-sig-img" alt="امضای دستگاه نظارت" />` : ""}
+                ${m.showStamp !== false && m.stamp ? `<img src="${m.stamp}" class="fm-stamp-img" alt="مهر مهندس ناظر" />` : ""}
+                ${m.showStamp !== false && m.signature ? `<img src="${m.signature}" class="fm-sig-img" alt="امضای دستگاه نظارت" />` : ""}
               </div>
               <div class="ex-sign-line">نام و نام خانوادگی / مهر و امضا</div>
             </div>
@@ -1663,10 +1675,9 @@
       try {
         await putKV("default_template", {
           supervisor: state.meta.supervisor || "",
-          signature: state.meta.signature || "",
-          stamp: state.meta.stamp || "",
-          startTime: state.meta.startTime || "8:00",
-          endTime: state.meta.endTime || "16:00",
+          showStamp: state.meta.showStamp !== false,
+          signature: state.meta.signature ?? "",
+          stamp: state.meta.stamp ?? "",
           staffNames: state.staff.map((s) => s.name).filter((n) => n?.trim()),
           contractorNames: state.contractors.map((c) => c.name).filter((n) => n?.trim()),
         });
@@ -1809,7 +1820,18 @@
         if (saved && saved.meta) {
           const def = createDefaultState();
           activeArchiveId = saved.activeArchiveId || null;
-          state = { ...def, ...saved, meta: { ...def.meta, ...saved.meta }, photos: Array.isArray(saved.photos) ? saved.photos : [] };
+          const mergedMeta = { ...def.meta, ...saved.meta };
+          if (!mergedMeta.signature) mergedMeta.signature = DEFAULT_SIG_URL;
+          if (!mergedMeta.stamp) mergedMeta.stamp = DEFAULT_STAMP_URL;
+          if (mergedMeta.showStamp === undefined) mergedMeta.showStamp = true;
+          const mergedStaff = Array.isArray(saved.staff) ? saved.staff : def.staff;
+          if (!mergedStaff.some((s) => (s.name || "").trim() === "حسابدار")) {
+            const idx = mergedStaff.findIndex((s) => (s.name || "").trim() === "انباردار");
+            const acc = { id: uid(), name: "حسابدار", status: "", note: "" };
+            if (idx >= 0) mergedStaff.splice(idx, 0, acc);
+            else mergedStaff.push(acc);
+          }
+          state = { ...def, ...saved, meta: mergedMeta, staff: mergedStaff, photos: Array.isArray(saved.photos) ? saved.photos : [] };
           renderAll(); saveStatusText.textContent = "بازیابی از حافظه";
         } else {
           // Seed the sample report once into Archive so users can test Archive + PDF immediately
