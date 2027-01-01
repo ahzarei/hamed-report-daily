@@ -14,7 +14,7 @@
   <title>گزارش روزانه کارگاهی بیمارستان مهربان</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous" />
   <style>
     :root {
       --bg: #f5f6f8;
@@ -1570,12 +1570,12 @@
     document.getElementById("printBtn").onclick = () => { buildPDF(state); window.print(); };
     document.getElementById("previewPrintBtn").onclick = () => window.print();
 
-    // Long PNG image export (lazy-load html2canvas only when clicked)
-    const loadHtml2Canvas = () => new Promise((res, rej) => {
-      if (window.html2canvas) return res(window.html2canvas);
+    // Long PNG image export via html-to-image (native browser SVG foreignObject -> crisp Persian RTL & ZWNJ)
+    const loadHtmlToImage = () => new Promise((res, rej) => {
+      if (window.htmlToImage?.toPng) return res(window.htmlToImage);
       const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
-      s.onload = () => res(window.html2canvas);
+      s.src = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
+      s.onload = () => res(window.htmlToImage);
       s.onerror = () => rej(new Error("load_failed"));
       document.head.appendChild(s);
     });
@@ -1593,7 +1593,7 @@
         boxShadow: printReportEl.style.boxShadow,
       };
       try {
-        const h2c = await loadHtml2Canvas();
+        const hti = await loadHtmlToImage();
         if (document.fonts?.ready) await document.fonts.ready;
         printReportEl.style.width = "820px";
         printReportEl.style.maxWidth = "none";
@@ -1601,19 +1601,26 @@
         printReportEl.style.border = "0";
         printReportEl.style.borderRadius = "0";
         printReportEl.style.boxShadow = "none";
-        const canvas = await h2c(printReportEl, {
-          scale: 2,
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        let dataUrl;
+        const opts = {
+          pixelRatio: 2,
           backgroundColor: "#ffffff",
-          useCORS: true,
-          windowWidth: 820,
-          scrollX: 0,
-          scrollY: 0,
-        });
+          cacheBust: false,
+          width: 820,
+          height: printReportEl.scrollHeight,
+          style: { margin: "0", transform: "none" },
+        };
+        try {
+          dataUrl = await hti.toPng(printReportEl, opts);
+        } catch {
+          dataUrl = await hti.toPng(printReportEl, { ...opts, skipFonts: true });
+        }
         const a = document.createElement("a");
         const safeNo = (state.meta.reportNo || "report").replace(/[^\w\u0600-\u06FF-]+/g, "-");
         const safeDate = (state.meta.date || "").replace(/[^\w\u0600-\u06FF-]+/g, "-");
         a.download = `گزارش-${safeNo}${safeDate ? "-" + safeDate : ""}.png`;
-        a.href = canvas.toDataURL("image/png");
+        a.href = dataUrl;
         a.click();
         showToast("عکس طویل دانلود شد");
       } catch {
