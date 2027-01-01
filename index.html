@@ -1851,10 +1851,18 @@
           if (mergedMeta.showSignature === undefined) mergedMeta.showSignature = readBoolPref(PREF_SHOW_SIG, true);
           const mergedStaff = Array.isArray(saved.staff) ? saved.staff : def.staff;
           if (!mergedStaff.some((s) => (s.name || "").trim() === "حسابدار")) {
-            const idx = mergedStaff.findIndex((s) => (s.name || "").trim() === "انباردار");
+            const idx = mergedStaff.findIndex((s) => (s.name || "").trim() === "سایر عوامل اجرایی");
             const acc = { id: uid(), name: "حسابدار", status: "", note: "" };
             if (idx >= 0) mergedStaff.splice(idx, 0, acc);
             else mergedStaff.push(acc);
+          } else {
+            const accIdx = mergedStaff.findIndex((s) => (s.name || "").trim() === "حسابدار");
+            const otherIdx = mergedStaff.findIndex((s) => (s.name || "").trim() === "سایر عوامل اجرایی");
+            if (accIdx >= 0 && otherIdx >= 0 && accIdx > otherIdx) {
+              const tmp = mergedStaff[accIdx];
+              mergedStaff[accIdx] = mergedStaff[otherIdx];
+              mergedStaff[otherIdx] = tmp;
+            }
           }
           state = { ...def, ...saved, meta: mergedMeta, staff: mergedStaff, photos: Array.isArray(saved.photos) ? saved.photos : [] };
           renderAll(); saveStatusText.textContent = "بازیابی از حافظه";
