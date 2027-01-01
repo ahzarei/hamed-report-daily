@@ -579,8 +579,12 @@
         <div class="card">
           <div class="card-head"><h2 class="card-title">امضا و مهر دستگاه نظارت</h2></div>
           <label class="toggle-row" for="showStampToggle">
-            <span>نمایش مهر و امضای ناظر در انتهای گزارش</span>
+            <span>نمایش مهر ناظر در انتهای گزارش</span>
             <input type="checkbox" id="showStampToggle" checked />
+          </label>
+          <label class="toggle-row" for="showSignatureToggle">
+            <span>نمایش امضای ناظر در انتهای گزارش</span>
+            <input type="checkbox" id="showSignatureToggle" checked />
           </label>
           <div class="sig-wrap">
             <canvas id="signaturePad" class="sig-canvas" width="560" height="160" aria-label="کادر امضا"></canvas>
@@ -766,6 +770,17 @@
     ];
     const DEFAULT_SIG_URL = "./signature.png";
     const DEFAULT_STAMP_URL = "./stamp.png";
+    const PREF_SHOW_STAMP = "mehraban_show_stamp";
+    const PREF_SHOW_SIG = "mehraban_show_signature";
+    const readBoolPref = (k, fallback = true) => {
+      try {
+        const v = localStorage.getItem(k);
+        return v === null ? fallback : v === "true";
+      } catch { return fallback; }
+    };
+    const writeBoolPref = (k, val) => {
+      try { localStorage.setItem(k, String(Boolean(val))); } catch {}
+    };
     const DEFAULT_CONTRACTORS = [
       "تاسیسات برق","تاسیسات مکانیک","کاشی‌کار","ایزوگام‌کار","کناف‌کار","کارگران روزمزد","بنا","جوشکار","جدول‌کار"
     ];
@@ -781,7 +796,8 @@
         weather: "",
         ground: "",
         visitTime: "",
-        showStamp: true,
+        showStamp: readBoolPref(PREF_SHOW_STAMP, true),
+        showSignature: readBoolPref(PREF_SHOW_SIG, true),
         signature: DEFAULT_SIG_URL,
         stamp: DEFAULT_STAMP_URL,
       },
@@ -810,7 +826,8 @@
         weather: "نیمه ابری",
         ground: "خشک",
         visitTime: "10:30",
-        showStamp: true,
+        showStamp: readBoolPref(PREF_SHOW_STAMP, true),
+        showSignature: readBoolPref(PREF_SHOW_SIG, true),
         signature: DEFAULT_SIG_URL,
         stamp: DEFAULT_STAMP_URL,
       },
@@ -958,7 +975,8 @@
           meta: {
             ...base.meta,
             supervisor: tpl.supervisor || "",
-            showStamp: tpl.showStamp !== false,
+            showStamp: readBoolPref(PREF_SHOW_STAMP, tpl.showStamp !== false),
+            showSignature: readBoolPref(PREF_SHOW_SIG, tpl.showSignature !== false),
             signature: tpl.signature !== undefined ? tpl.signature : DEFAULT_SIG_URL,
             stamp: tpl.stamp !== undefined ? tpl.stamp : DEFAULT_STAMP_URL,
           },
@@ -1331,13 +1349,23 @@
     };
 
     const showStampToggle = document.getElementById("showStampToggle");
+    const showSignatureToggle = document.getElementById("showSignatureToggle");
+
     showStampToggle.addEventListener("change", () => {
       state.meta.showStamp = showStampToggle.checked;
+      writeBoolPref(PREF_SHOW_STAMP, showStampToggle.checked);
+      scheduleSave();
+    });
+
+    showSignatureToggle.addEventListener("change", () => {
+      state.meta.showSignature = showSignatureToggle.checked;
+      writeBoolPref(PREF_SHOW_SIG, showSignatureToggle.checked);
       scheduleSave();
     });
 
     const syncSignatureUI = () => {
-      showStampToggle.checked = state.meta?.showStamp !== false;
+      showStampToggle.checked = readBoolPref(PREF_SHOW_STAMP, state.meta?.showStamp !== false);
+      showSignatureToggle.checked = readBoolPref(PREF_SHOW_SIG, state.meta?.showSignature !== false);
       syncStampUI();
       sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
       const src = state.meta?.signature || "";
@@ -1588,8 +1616,8 @@
             <div class="ex-sign-box">
               <div class="ex-sign-role">دستگاه نظارت${m.supervisor ? ` — ${esc(m.supervisor)}` : ""}</div>
               <div class="fm-sign-media">
-                ${m.showStamp !== false && m.stamp ? `<img src="${m.stamp}" class="fm-stamp-img" alt="مهر مهندس ناظر" />` : ""}
-                ${m.showStamp !== false && m.signature ? `<img src="${m.signature}" class="fm-sig-img" alt="امضای دستگاه نظارت" />` : ""}
+                ${readBoolPref(PREF_SHOW_STAMP, m.showStamp !== false) && m.stamp ? `<img src="${m.stamp}" class="fm-stamp-img" alt="مهر مهندس ناظر" />` : ""}
+                ${readBoolPref(PREF_SHOW_SIG, m.showSignature !== false) && m.signature ? `<img src="${m.signature}" class="fm-sig-img" alt="امضای دستگاه نظارت" />` : ""}
               </div>
               <div class="ex-sign-line">نام و نام خانوادگی / مهر و امضا</div>
             </div>
@@ -1675,7 +1703,8 @@
       try {
         await putKV("default_template", {
           supervisor: state.meta.supervisor || "",
-          showStamp: state.meta.showStamp !== false,
+          showStamp: readBoolPref(PREF_SHOW_STAMP, state.meta.showStamp !== false),
+          showSignature: readBoolPref(PREF_SHOW_SIG, state.meta.showSignature !== false),
           signature: state.meta.signature ?? "",
           stamp: state.meta.stamp ?? "",
           staffNames: state.staff.map((s) => s.name).filter((n) => n?.trim()),
@@ -1823,7 +1852,8 @@
           const mergedMeta = { ...def.meta, ...saved.meta };
           if (!mergedMeta.signature) mergedMeta.signature = DEFAULT_SIG_URL;
           if (!mergedMeta.stamp) mergedMeta.stamp = DEFAULT_STAMP_URL;
-          if (mergedMeta.showStamp === undefined) mergedMeta.showStamp = true;
+          if (mergedMeta.showStamp === undefined) mergedMeta.showStamp = readBoolPref(PREF_SHOW_STAMP, true);
+          if (mergedMeta.showSignature === undefined) mergedMeta.showSignature = readBoolPref(PREF_SHOW_SIG, true);
           const mergedStaff = Array.isArray(saved.staff) ? saved.staff : def.staff;
           if (!mergedStaff.some((s) => (s.name || "").trim() === "حسابدار")) {
             const idx = mergedStaff.findIndex((s) => (s.name || "").trim() === "انباردار");
