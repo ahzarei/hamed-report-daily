@@ -152,12 +152,13 @@
     .row-name:focus { outline: none; background: var(--bg); border-color: var(--border-strong); }
 
     .seg-group {
-      display: inline-grid; grid-template-columns: repeat(3, 1fr);
+      display: inline-grid; grid-template-columns: auto auto auto;
       background: var(--surface-subtle); padding: 2px; border-radius: 9px; gap: 2px; flex-shrink: 0;
     }
     .seg-btn {
       border: 1px solid transparent; background: transparent; color: var(--text-muted);
-      font-size: 12px; font-weight: 500; padding: 5px 8px; border-radius: 7px; cursor: pointer;
+      font-size: 11px; font-weight: 500; padding: 5px 7px; border-radius: 7px; cursor: pointer;
+      white-space: nowrap;
     }
     .seg-btn.active[data-status="present"] { background: var(--present-bg); border-color: var(--present-bd); color: var(--present-tx); font-weight: 700; }
     .seg-btn.active[data-status="absent"]  { background: var(--absent-bg);  border-color: var(--absent-bd);  color: var(--absent-tx);  font-weight: 700; }
@@ -226,6 +227,27 @@
       padding: 6px 8px; font-size: 12px; resize: none; overflow: hidden; field-sizing: content;
     }
     .photo-caption:focus { outline: none; }
+
+    /* Signature Pad */
+    .sig-wrap {
+      border: 1px dashed var(--border-strong); border-radius: 10px;
+      background: #fff; overflow: hidden; position: relative;
+    }
+    .sig-canvas {
+      display: block; width: 100%; height: 130px; touch-action: none; cursor: crosshair;
+    }
+    .sig-placeholder {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: #9ca3af; pointer-events: none;
+    }
+    .sig-placeholder.hidden { display: none; }
+    .sig-actions {
+      display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px;
+    }
+    .fm-sig-img {
+      display: block; max-width: 150px; max-height: 46px; object-fit: contain;
+      margin: 4px auto 2px;
+    }
 
     /* Action Bar */
     .action-bar, .preview-bar {
@@ -411,7 +433,7 @@
       break-inside: avoid; page-break-inside: avoid;
     }
     .ex-sign-box {
-      border: 1px solid #374151; padding: 8px 14px; text-align: center; min-height: 78px;
+      border: 1px solid #374151; padding: 8px 14px; text-align: center; min-height: 86px;
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .ex-sign-role { font-size: 11px; font-weight: 700; color: #111827; }
@@ -476,13 +498,9 @@
         <div class="card">
           <div class="card-head"><h2 class="card-title">مشخصات گزارش</h2></div>
           <div class="grid-2">
-            <label class="field grid-full">
+            <label class="field">
               <span class="field-label">شماره گزارش</span>
               <input type="text" class="field-input" data-meta="reportNo" placeholder="مثال: ۱۴۰۵-۲۷۹" />
-            </label>
-            <label class="field grid-full">
-              <span class="field-label">مهندس ناظر</span>
-              <input type="text" class="field-input" data-meta="supervisor" placeholder="نام و نام خانوادگی مهندس ناظر" />
             </label>
             <label class="field">
               <span class="field-label">روز هفته</span>
@@ -499,6 +517,14 @@
             <label class="field">
               <span class="field-label">تاریخ</span>
               <input type="text" class="field-input" data-meta="date" placeholder="۱۴۰۵/۱۰/۱۰" />
+            </label>
+            <label class="field">
+              <span class="field-label">ساعت بازدید</span>
+              <input type="text" class="field-input" data-meta="visitTime" placeholder="مثال: 10:30" dir="ltr" />
+            </label>
+            <label class="field grid-full">
+              <span class="field-label">مهندس ناظر</span>
+              <input type="text" class="field-input" data-meta="supervisor" placeholder="نام و نام خانوادگی مهندس ناظر" />
             </label>
             <label class="field">
               <span class="field-label">شروع کارگاه</span>
@@ -534,6 +560,17 @@
             </label>
           </div>
         </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">امضای دستگاه نظارت</h2></div>
+          <div class="sig-wrap">
+            <canvas id="signaturePad" class="sig-canvas" width="560" height="160" aria-label="کادر امضا"></canvas>
+            <div class="sig-placeholder" id="sigPlaceholder">اینجا با انگشت یا موس امضا کنید</div>
+          </div>
+          <div class="sig-actions">
+            <button type="button" class="mini-btn" id="clearSigBtn" style="flex:0 0 auto; padding:5px 12px;">پاک کردن امضا</button>
+          </div>
+        </div>
       </section>
 
       <!-- 2. حضور عوامل اجرایی -->
@@ -567,10 +604,6 @@
             <h2 class="card-title">فعالیت‌های انجام گرفته در زمان نظارت</h2>
             <span class="badge" id="activitiesCount">۰ مورد</span>
           </div>
-          <label class="field" style="margin-bottom:10px;">
-            <span class="field-label">ساعت بازدید در زمان نظارت</span>
-            <input type="text" class="field-input" data-meta="visitTime" placeholder="مثال: 10:30" dir="ltr" />
-          </label>
           <div class="item-list" id="activitiesList"></div>
           <button type="button" class="add-btn" id="addActivityBtn">＋ افزودن فعالیت</button>
         </div>
@@ -637,8 +670,9 @@
   <section class="print-report" id="printReport" aria-label="گزارش چاپی"></section>
 
   <div class="preview-bar no-print" id="previewBar" hidden>
-    <button type="button" class="btn btn-secondary" id="closePreviewBtn">بازگشت به ویرایش</button>
-    <button type="button" class="btn btn-primary" id="previewPrintBtn">ذخیره / چاپ PDF</button>
+    <button type="button" class="btn btn-secondary" id="closePreviewBtn" style="min-width:82px;padding:11px 10px;font-size:13px;">بازگشت</button>
+    <button type="button" class="btn btn-secondary" id="exportImageBtn" style="min-width:105px;padding:11px 10px;font-size:13px;">عکس طویل</button>
+    <button type="button" class="btn btn-primary" id="previewPrintBtn" style="min-width:105px;padding:11px 12px;font-size:13px;">چاپ / PDF</button>
   </div>
 
   <dialog class="sheet-dialog no-print" id="menuDialog">
@@ -720,6 +754,7 @@
         weather: "",
         ground: "",
         visitTime: "",
+        signature: "",
       },
       staff: DEFAULT_STAFF.map((name) => ({ id: uid(), name, status: "", note: "" })),
       contractors: DEFAULT_CONTRACTORS.map((name) => ({ id: uid(), name, count: 0, note: "" })),
@@ -894,6 +929,7 @@
             supervisor: tpl.supervisor || "",
             startTime: tpl.startTime || "8:00",
             endTime: tpl.endTime || "16:00",
+            signature: tpl.signature || "",
           },
           staff: (tpl.staffNames?.length ? tpl.staffNames : DEFAULT_STAFF).map((name) => ({ id: uid(), name, status: "", note: "" })),
           contractors: (tpl.contractorNames?.length ? tpl.contractorNames : DEFAULT_CONTRACTORS).map((name) => ({ id: uid(), name, count: 0, note: "" })),
@@ -1001,7 +1037,7 @@
     swipeRoot.addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1) { sv = false; return; }
       const t = e.target;
-      if (t?.closest && (t.closest(".tabs-wrap, dialog, .action-bar") || (t.closest("input, textarea, select") && t === document.activeElement))) {
+      if (t?.closest && (t.closest(".tabs-wrap, dialog, .action-bar, .sig-wrap") || (t.closest("input, textarea, select") && t === document.activeElement))) {
         sv = false; return;
       }
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; sv = true;
@@ -1064,7 +1100,7 @@
         nw.append(del, nm);
 
         const seg = document.createElement("div"); seg.className = "seg-group";
-        [["present","حاضر"],["absent","غایب"],["leave","مرخصی"]].forEach(([k,lbl]) => {
+        [["present","حاضر"],["absent","حضور ندارد"],["leave","مرخصی"]].forEach(([k,lbl]) => {
           const b = document.createElement("button"); b.type = "button"; b.className = "seg-btn";
           b.dataset.status = k; b.textContent = lbl;
           b.classList.toggle("active", p.status === k);
@@ -1193,10 +1229,76 @@
       });
     };
 
+    // Signature pad (pointer/touch canvas -> PNG dataUrl in state.meta.signature)
+    const sigCanvas = document.getElementById("signaturePad");
+    const sigCtx = sigCanvas.getContext("2d");
+    const sigPlaceholder = document.getElementById("sigPlaceholder");
+    let sigDrawing = false;
+
+    const getSigPoint = (e) => {
+      const rect = sigCanvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (sigCanvas.width / rect.width),
+        y: (e.clientY - rect.top) * (sigCanvas.height / rect.height),
+      };
+    };
+
+    const syncSignatureUI = () => {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      const src = state.meta?.signature || "";
+      sigPlaceholder.classList.toggle("hidden", Boolean(src));
+      if (!src) return;
+      const img = new Image();
+      img.onload = () => {
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+        sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
+      };
+      img.src = src;
+    };
+
+    sigCanvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      sigDrawing = true;
+      sigCanvas.setPointerCapture(e.pointerId);
+      const pt = getSigPoint(e);
+      sigCtx.lineWidth = 3;
+      sigCtx.lineCap = "round";
+      sigCtx.lineJoin = "round";
+      sigCtx.strokeStyle = "#111827";
+      sigCtx.beginPath();
+      sigCtx.moveTo(pt.x, pt.y);
+      sigPlaceholder.classList.add("hidden");
+    });
+
+    sigCanvas.addEventListener("pointermove", (e) => {
+      if (!sigDrawing) return;
+      e.preventDefault();
+      const pt = getSigPoint(e);
+      sigCtx.lineTo(pt.x, pt.y);
+      sigCtx.stroke();
+    });
+
+    const endSigStroke = () => {
+      if (!sigDrawing) return;
+      sigDrawing = false;
+      state.meta.signature = sigCanvas.toDataURL("image/png");
+      scheduleSave();
+    };
+    sigCanvas.addEventListener("pointerup", endSigStroke);
+    sigCanvas.addEventListener("pointercancel", endSigStroke);
+
+    document.getElementById("clearSigBtn").onclick = () => {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      state.meta.signature = "";
+      sigPlaceholder.classList.remove("hidden");
+      scheduleSave();
+    };
+
     const renderAll = () => {
       document.querySelectorAll("[data-meta]").forEach((el) => { el.value = state.meta[el.dataset.meta] ?? ""; });
       document.querySelectorAll("[data-text]").forEach((el) => { el.value = state[el.dataset.text] ?? ""; autoGrow(el); });
       syncSafety();
+      syncSignatureUI();
       renderStaff(); renderContractors(); renderActivities(); renderMaterials(); renderPhotos(); updateBadges();
     };
 
@@ -1254,9 +1356,9 @@
 
       const staffHtml = staffRows.length
         ? `<div class="ex-section">
-            <h2 class="ex-title-bar">${nextNo()}- حضور عوامل اجرایی <span>حاضر: ${toFa(presentCnt)} | غایب: ${toFa(absentCnt)} | مرخصی: ${toFa(leaveCnt)}</span></h2>
+            <h2 class="ex-title-bar">${nextNo()}- حضور عوامل اجرایی <span>حاضر: ${toFa(presentCnt)} | حضور ندارد: ${toFa(absentCnt)} | مرخصی: ${toFa(leaveCnt)}</span></h2>
             <table class="ex-table">
-              <thead><tr><th class="c" style="width:36px;">ردیف</th><th style="width:26%;">عنوان سمت</th><th class="c" style="width:52px;">حاضر</th><th class="c" style="width:52px;">غایب</th><th class="c" style="width:52px;">مرخصی</th><th>توضیحات</th></tr></thead>
+              <thead><tr><th class="c" style="width:36px;">ردیف</th><th style="width:24%;">عنوان سمت</th><th class="c" style="width:48px;">حاضر</th><th class="c" style="width:68px;">حضور ندارد</th><th class="c" style="width:48px;">مرخصی</th><th>توضیحات</th></tr></thead>
               <tbody>${staffRows.map((s,i) => `<tr>
                 <td class="c">${toFa(i+1)}</td>
                 <td><strong>${esc(s.name)}</strong></td>
@@ -1391,6 +1493,7 @@
             </div>
             <div class="ex-sign-box">
               <div class="ex-sign-role">دستگاه نظارت${m.supervisor ? ` — ${esc(m.supervisor)}` : ""}</div>
+              ${m.signature ? `<img src="${m.signature}" class="fm-sig-img" alt="امضای دستگاه نظارت" />` : `<div style="height:28px;"></div>`}
               <div class="ex-sign-line">نام و نام خانوادگی / مهر و امضا</div>
             </div>
           </div>
@@ -1408,6 +1511,60 @@
     document.getElementById("printBtn").onclick = () => { buildPDF(state); window.print(); };
     document.getElementById("previewPrintBtn").onclick = () => window.print();
 
+    // Long PNG image export (lazy-load html2canvas only when clicked)
+    const loadHtml2Canvas = () => new Promise((res, rej) => {
+      if (window.html2canvas) return res(window.html2canvas);
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+      s.onload = () => res(window.html2canvas);
+      s.onerror = () => rej(new Error("load_failed"));
+      document.head.appendChild(s);
+    });
+
+    document.getElementById("exportImageBtn").onclick = async () => {
+      const btn = document.getElementById("exportImageBtn");
+      btn.disabled = true;
+      showToast("در حال ساخت عکس طویل...");
+      const prevStyle = {
+        width: printReportEl.style.width,
+        maxWidth: printReportEl.style.maxWidth,
+        margin: printReportEl.style.margin,
+        border: printReportEl.style.border,
+        borderRadius: printReportEl.style.borderRadius,
+        boxShadow: printReportEl.style.boxShadow,
+      };
+      try {
+        const h2c = await loadHtml2Canvas();
+        if (document.fonts?.ready) await document.fonts.ready;
+        printReportEl.style.width = "820px";
+        printReportEl.style.maxWidth = "none";
+        printReportEl.style.margin = "0";
+        printReportEl.style.border = "0";
+        printReportEl.style.borderRadius = "0";
+        printReportEl.style.boxShadow = "none";
+        const canvas = await h2c(printReportEl, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+          useCORS: true,
+          windowWidth: 820,
+          scrollX: 0,
+          scrollY: 0,
+        });
+        const a = document.createElement("a");
+        const safeNo = (state.meta.reportNo || "report").replace(/[^\w\u0600-\u06FF-]+/g, "-");
+        const safeDate = (state.meta.date || "").replace(/[^\w\u0600-\u06FF-]+/g, "-");
+        a.download = `گزارش-${safeNo}${safeDate ? "-" + safeDate : ""}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast("عکس طویل دانلود شد");
+      } catch {
+        showToast("برای دانلود عکس طویل اینترنت لازم است");
+      } finally {
+        Object.assign(printReportEl.style, prevStyle);
+        btn.disabled = false;
+      }
+    };
+
     // Menu, Default, Backup, Reset
     const menuDialog = document.getElementById("menuDialog");
     document.getElementById("openMenuBtn").onclick = () => menuDialog.showModal();
@@ -1421,6 +1578,7 @@
       try {
         await putKV("default_template", {
           supervisor: state.meta.supervisor || "",
+          signature: state.meta.signature || "",
           startTime: state.meta.startTime || "8:00",
           endTime: state.meta.endTime || "16:00",
           staffNames: state.staff.map((s) => s.name).filter((n) => n?.trim()),
