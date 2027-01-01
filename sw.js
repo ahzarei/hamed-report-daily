@@ -1,5 +1,5 @@
-const CACHE_NAME = "hamed-report-daily-v21";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "hamed-report-daily-v22";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./signature.png", "./stamp.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
